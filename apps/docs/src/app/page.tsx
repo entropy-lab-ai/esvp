@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Blocks, FileJson2, Server, ShieldCheck } from "lucide-react";
+import { ArrowRight, Blocks, FileJson2, Github, Server, ShieldCheck } from "lucide-react";
 
 const sections = [
   {
@@ -83,11 +83,14 @@ export default function HomePage() {
           </p>
         </article>
         <article className="detail-card">
-          <p className="detail-label">Current package</p>
-          <h3>@entropylab/esvp-local</h3>
+          <p className="detail-label">
+            <Github size={14} style={{ verticalAlign: "-2px", marginRight: "6px" }} />
+            GitHub
+          </p>
+          <h3>entropy-lab-ai/esvp</h3>
           <p>
-            The server package metadata already points to a local-first reference server. Publish
-            under another scope later once the scope is ready.
+            The open-source repository on GitHub hosts the protocol, reference server, and public
+            worker implementations.
           </p>
         </article>
       </section>
