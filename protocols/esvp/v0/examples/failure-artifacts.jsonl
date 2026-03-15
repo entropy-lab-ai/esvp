@@ -1,0 +1,8 @@
+{"t":0,"type":"session_started","session_id":"s-fail-001","target":"android_fake","meta":{"generated_by":"runtime/reference","recipe":"failure-artifacts"}}
+{"t":0,"type":"action","name":"launch","args":{"appId":"com.entropy.demo"}}
+{"t":120,"type":"checkpoint","label":"launch","ui_hash":"7d493b94b81325cb0b16509ae7995f5909c6de4005f3bf3a6c28be8072ec59fd","screen_hash":"f5499af58ee054934054f324e22fb1df9986dd6d88a1e112b94b7806e06675db","state_hash":"d0f295e2fcdf5ab18beb87aca3b4f43733532237bbb9b37d90d605eafe167691"}
+{"t":120,"type":"action","name":"waitFor","args":{"selector":"#missing_button","timeoutMs":500}}
+{"t":620,"type":"artifact","kind":"screenshot","path":"artifacts/001-screenshot.png.fake","sha256":"2352fa352c20c9bc5588c12bb606a9c0401383a4f7ec0af8196cc9ab53a6627b","bytes":144,"meta":{"failure":true}}
+{"t":620,"type":"artifact","kind":"ui_tree","path":"artifacts/002-ui_tree.xml","sha256":"7d493b94b81325cb0b16509ae7995f5909c6de4005f3bf3a6c28be8072ec59fd","bytes":473,"meta":{"failure":true}}
+{"t":620,"type":"artifact","kind":"logcat","path":"artifacts/003-logcat.txt","sha256":"0ccd82851c9c0e1f416be0a80a46e2d42290f6d6748b14a3ffacc97e05f85a64","bytes":144,"meta":{"failure":true}}
+{"t":620,"type":"session_finished","status":"failed","error":"WAIT_TIMEOUT: waitFor timeout: #missing_button"}

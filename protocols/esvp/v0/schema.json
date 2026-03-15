@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entropy-poc.local/protocols/esvp/v0/event.schema.json",
+  "title": "ESVP v0 JSONL Event",
+  "description": "Schema de uma linha/evento do transcript ESVP v0. O arquivo completo é JSONL (um evento por linha).",
+  "$defs": {
+    "selectorCandidate": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "properties": {
+            "q": { "type": "string", "minLength": 1 },
+            "selector": { "type": "string", "minLength": 1 },
+            "value": { "type": "string", "minLength": 1 },
+            "label": { "type": "string" },
+            "locale": { "type": "string" },
+            "priority": { "type": "number" },
+            "enabled": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "selectorResolution": {
+      "type": "object",
+      "properties": {
+        "matched_selector": { "type": ["string", "null"] },
+        "candidate_index": { "type": ["integer", "null"] },
+        "strategy": { "type": "string" },
+        "operation": { "type": "string" },
+        "candidate_count": { "type": "integer", "minimum": 0 },
+        "candidate_locale": { "type": "string" },
+        "candidate_label": { "type": "string" },
+        "selector_intent": { "type": "string" },
+        "selector_manifest_source": { "type": "string" },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "selector": { "type": "string" },
+              "ok": { "type": "boolean" },
+              "error": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "node": {
+          "type": "object",
+          "properties": {
+            "class": { "type": "string" },
+            "resource_id": { "type": "string" },
+            "text": { "type": "string" },
+            "desc": { "type": "string" },
+            "hint": { "type": "string" },
+            "clickable": { "type": "boolean" },
+            "enabled": { "type": "boolean" },
+            "bounds": {
+              "type": "object",
+              "properties": {
+                "left": { "type": "integer" },
+                "top": { "type": "integer" },
+                "right": { "type": "integer" },
+                "bottom": { "type": "integer" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["t", "type", "session_id", "target"],
+      "properties": {
+        "t": { "type": "integer", "minimum": 0 },
+        "type": { "const": "session_started" },
+        "session_id": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "meta": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["t", "type", "name", "args"],
+      "properties": {
+        "t": { "type": "integer", "minimum": 0 },
+        "type": { "const": "action" },
+        "name": {
+          "type": "string",
+          "enum": [
+            "tap",
+            "type",
+            "keyevent",
+            "wait",
+            "waitFor",
+            "swipe",
+            "scrollUntil",
+            "launch",
+            "terminate",
+            "openUrl",
+            "back",
+            "home",
+            "screenshot",
+            "getUITree",
+            "screenrecord",
+            "network.configure",
+            "network.clear"
+          ]
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "selector": { "type": "string" },
+            "selectors": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/selectorCandidate" }
+            },
+            "selector_intent": { "type": "string" },
+            "intent": { "type": "string" },
+            "selector_locale": { "type": "string" },
+            "selector_manifest": { "type": "object", "additionalProperties": true },
+            "_selector_resolution": { "$ref": "#/$defs/selectorResolution" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["t", "type", "ui_hash", "screen_hash", "state_hash"],
+      "properties": {
+        "t": { "type": "integer", "minimum": 0 },
+        "type": { "const": "checkpoint" },
+        "label": { "type": "string" },
+        "ui_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "screen_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "state_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["t", "type", "kind", "path", "sha256", "bytes"],
+      "properties": {
+        "t": { "type": "integer", "minimum": 0 },
+        "type": { "const": "artifact" },
+        "kind": {
+          "type": "string",
+          "enum": ["screenshot", "ui_tree", "logcat", "video", "debug_asset", "network_profile", "network_trace"]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "meta": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["t", "type", "status"],
+      "properties": {
+        "t": { "type": "integer", "minimum": 0 },
+        "type": { "const": "session_finished" },
+        "status": { "type": "string", "enum": ["ok", "failed"] },
+        "error": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{"t":0,"type":"session_started","session_id":"s-search-001","target":"android_fake","meta":{"generated_by":"runtime/reference","recipe":"search-flow"}}
+{"t":0,"type":"action","name":"launch","args":{"appId":"com.entropy.demo"}}
+{"t":120,"type":"action","name":"tap","args":{"x":540,"y":420}}
+{"t":200,"type":"action","name":"type","args":{"text":"poc"}}
+{"t":290,"type":"action","name":"tap","args":{"x":920,"y":420}}
+{"t":370,"type":"action","name":"wait","args":{"ms":300}}
+{"t":670,"type":"action","name":"waitFor","args":{"selector":"#result_2"}}
+{"t":790,"type":"checkpoint","label":"waitFor","ui_hash":"0d0fe437665452cbf3ef12aab11504ac921b99c0bfab3453820bce685078024f","screen_hash":"4dd995bcfd622324bdb84e7bffd8266382550e47f61f674585654a84e7b6b953","state_hash":"69e2adbed248f400c6bf51b14b578669676d4544435597f9c8be75deec8e01e2"}
+{"t":790,"type":"action","name":"tap","args":{"selector":"#settings_button"}}
+{"t":870,"type":"action","name":"tap","args":{"selector":"#toggle_experimental"}}
+{"t":950,"type":"action","name":"tap","args":{"selector":"#save_settings"}}
+{"t":1030,"type":"checkpoint","label":"tap","ui_hash":"f624a6195ecb33cd3a4d594eec511502b204609ee35a7a8e394b61ffd5be6ac2","screen_hash":"21b32daaed536b42510392dfda35569aed48fa1b057c91a513c94d32d4fd17ff","state_hash":"58bd0ceab73eb47654b2a6124f9a8db14672758497bc273581d45f30848da442"}
+{"t":1030,"type":"action","name":"back","args":{}}
+{"t":1100,"type":"action","name":"home","args":{}}
+{"t":1170,"type":"action","name":"screenshot","args":{}}
+{"t":1280,"type":"artifact","kind":"screenshot","path":"artifacts/001-screenshot.png.fake","sha256":"05517d55ecaad0c6ecd4f0fa612bba4d28504358444c2431b48c24a27e95e1b3","bytes":97,"meta":{"screen":"device_home"}}
+{"t":1280,"type":"session_finished","status":"ok"}

@@ -1,0 +1,17 @@
+{
+  "name": "@entropylab/esvp-local",
+  "version": "0.1.0",
+  "description": "Reference HTTP server for the public ESVP contract",
+  "type": "module",
+  "bin": {
+    "esvp-server-reference": "./cli.js"
+  },
+  "exports": {
+    ".": "./server.js",
+    "./session-manager": "./session-manager.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
