@@ -1,13 +1,14 @@
 :root {
-  --bg: #f3efe6;
-  --paper: rgba(255, 252, 245, 0.88);
-  --paper-strong: #fff9ef;
-  --text: #171311;
-  --muted: #5e544e;
-  --border: rgba(23, 19, 17, 0.12);
-  --accent: #d45b2f;
-  --accent-soft: rgba(212, 91, 47, 0.14);
-  --shadow: 0 24px 80px rgba(64, 38, 20, 0.12);
+  --bg: #030100;
+  --paper: rgba(15, 10, 5, 0.42);
+  --paper-strong: rgba(18, 11, 7, 0.92);
+  --text: #f4f4f5;
+  --muted: #b8a79d;
+  --border: rgba(255, 107, 0, 0.16);
+  --accent: #ff7a1a;
+  --accent-soft: rgba(255, 122, 26, 0.14);
+  --shadow: 0 24px 48px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --radius: 16px;
 }
 
 * {
@@ -16,8 +17,8 @@
 
 html {
   background:
-    radial-gradient(circle at top left, rgba(212, 91, 47, 0.18), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(39, 95, 92, 0.16), transparent 28%),
+    radial-gradient(ellipse at top right, rgba(180, 60, 0, 0.18), transparent 50%),
+    radial-gradient(ellipse at bottom left, rgba(40, 20, 5, 0.3), transparent 50%),
     var(--bg);
 }
 
@@ -25,6 +26,7 @@ body {
   margin: 0;
   color: var(--text);
   font-family: var(--font-display), sans-serif;
+  font-feature-settings: "ss01" on;
 }
 
 a {
@@ -35,6 +37,25 @@ a {
 code,
 pre {
   font-family: var(--font-mono), monospace;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 122, 26, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 122, 26, 0.5);
 }
 
 .page-shell,
@@ -65,7 +86,7 @@ pre {
 
 .hero-copy {
   padding: 36px;
-  border-radius: 32px;
+  border-radius: var(--radius);
   align-content: center;
 }
 
@@ -114,20 +135,21 @@ pre {
 .primary-link {
   padding: 13px 18px;
   border-radius: 999px;
-  background: var(--text);
-  color: #fff8f0;
+  background: linear-gradient(135deg, #ff7a1a, #e05a00);
+  color: #fff;
+  font-weight: 500;
 }
 
 .secondary-link {
   padding: 13px 18px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .hero-card {
   padding: 28px;
-  border-radius: 28px;
+  border-radius: var(--radius);
 }
 
 .hero-card-header {
@@ -170,7 +192,7 @@ pre {
 .detail-card,
 .content-card {
   padding: 24px;
-  border-radius: 24px;
+  border-radius: var(--radius);
 }
 
 .section-card h2,
@@ -191,7 +213,7 @@ pre {
 .section-icon {
   width: 40px;
   height: 40px;
-  border-radius: 14px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   background: var(--accent-soft);
@@ -218,9 +240,10 @@ pre {
 .code-block {
   margin: 0;
   padding: 16px;
-  border-radius: 18px;
-  background: #16110f;
-  color: #fff8f0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8ddd4;
+  border: 1px solid var(--border);
   overflow-x: auto;
 }
 
