@@ -1,0 +1,500 @@
+{
+  "kelvinNode": "kelvin-node (kelvin@d3e8e66, release build)",
+  "kelvinCli": "kelvin 0.2.0 (kelvin-seal@6c90831, cli/target/release)",
+  "transcripts": {
+    "valid-swift-foundation": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 3"
+      }
+    },
+    "valid-rust-serde": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 6 declares payloadHash 943d919cdc6297acfe0e20e81cf9871edc7d59c569224d5a4510fe8b678e624d but the payload hashes to e0736afc161ed1043c3360d3d34028833254d728d534a5a52183a68fbc39e758"
+      },
+      "kelvinCli": {
+        "accepted": true,
+        "result": {
+          "events": 17,
+          "sealed": false,
+          "transcript_chain_head": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+          "unique_artifacts": 3,
+          "verified": true
+        }
+      }
+    },
+    "valid-rfc8785": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 0 declares payloadHash 9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f but the payload hashes to 1b51b28b8b1e94b093110e2874e7850ef89b8e6677c1075e0127661be9d0952b"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 0"
+      }
+    },
+    "valid-rust-serde-portable": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": true,
+        "result": {
+          "events": 17,
+          "sealed": false,
+          "transcript_chain_head": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+          "unique_artifacts": 3,
+          "verified": true
+        }
+      }
+    },
+    "valid-truncated-incomplete": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "false",
+        "gaps": "the transcript does not end with a session_finished event (it ends with 'checkpoint')",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Incomplete or unanchored transcript"
+      }
+    },
+    "valid-head-cut-incomplete": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "false",
+        "gaps": "the transcript does not open with a session_started event (it opens with 'artifact')",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Session anchor mismatch"
+      }
+    },
+    "divergent-legacy-bom-kept": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 16 declares payloadHash d2da3b4bb7d06f6a319a4208ac3d5b1974224bd5a92b28f66d8b96f19626d038 but the payload hashes to ef665dcb028f8474ca506f1a7e9eb0b0a9720f6088179101f2d217b494f82ee3"
+      },
+      "kelvinCli": {
+        "accepted": true,
+        "result": {
+          "events": 17,
+          "sealed": false,
+          "transcript_chain_head": "d2da3b4bb7d06f6a319a4208ac3d5b1974224bd5a92b28f66d8b96f19626d038",
+          "unique_artifacts": 3,
+          "verified": true
+        }
+      }
+    },
+    "invalid-payload-tampered": {
+      "reference": "refuse:payload_hash_mismatch",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 8 declares payloadHash 4a781bb8a6ea34322a669a8b503d38c98b278906897bcf8f3a779775b61ab960 but the payload hashes to 8108115920ad3f7309bc03b5ffb2e01715516d7f30461cb39ecbf4b9a2a0e12b"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 8"
+      }
+    },
+    "invalid-sequence-gap": {
+      "reference": "refuse:sequence_not_dense",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 5 has sequence 6, expected 5"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Broken transcript at event 5"
+      }
+    },
+    "invalid-broken-link": {
+      "reference": "refuse:broken_link",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 3 previousHash abababababababababababababababababababababababababababababababab does not match predecessor hash 1f418793e513ca530653c3bdb1ffe49e71df211a618f59d3def206c1b0e266f6"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Broken transcript at event 3"
+      }
+    },
+    "invalid-missing-id": {
+      "reference": "refuse:missing_chain_field",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 2 is missing chain field 'id'"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Incomplete event envelope"
+      }
+    },
+    "invalid-schema-version-2": {
+      "reference": "refuse:invalid_chain_field",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Broken transcript at event 0"
+      }
+    },
+    "invalid-sequence-float": {
+      "reference": "refuse:invalid_chain_field",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Broken transcript at event 0"
+      }
+    },
+    "invalid-empty-line": {
+      "reference": "refuse:empty_line",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "loose-chain-only"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "EOF while parsing a value at line 1 column 0"
+      }
+    },
+    "invalid-mixed-canonicalization": {
+      "reference": "refuse:mixed_canonicalization",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 0 declares payloadHash 9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f but the payload hashes to 1b51b28b8b1e94b093110e2874e7850ef89b8e6677c1075e0127661be9d0952b"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 0"
+      }
+    },
+    "invalid-number-overflow": {
+      "reference": "refuse:non_finite_number",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": null,
+        "signal": "SIGABRT",
+        "reason": "*** Terminating app due to uncaught exception 'NSInvalidArgumentException', reason: 'Invalid number value (infinite) in JSON write'"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "number out of range at line 1 column 30"
+      }
+    },
+    "invalid-duplicate-key-verdict": {
+      "reference": "refuse:duplicate_key",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 16 declares payloadHash 0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40 but the payload hashes to a190f9c9bd526ab7337dfa8200767a812c7903d01d0b60802625ff29f6c29843"
+      },
+      "kelvinCli": {
+        "accepted": true,
+        "result": {
+          "events": 17,
+          "sealed": false,
+          "transcript_chain_head": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+          "unique_artifacts": 3,
+          "verified": true
+        }
+      }
+    },
+    "invalid-rfc8785-non-canonical-line": {
+      "reference": "refuse:non_canonical_line",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 0 declares payloadHash 9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f but the payload hashes to 1b51b28b8b1e94b093110e2874e7850ef89b8e6677c1075e0127661be9d0952b"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 0"
+      }
+    },
+    "invalid-rfc8785-unsupported-tag": {
+      "reference": "refuse:unsupported_canonicalization",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 0 declares payloadHash 9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f but the payload hashes to 342eda97c9ac9f2e9f5d887704b752f09662101f5175154672541fc418db9b90"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 0"
+      }
+    },
+    "invalid-rfc8785-unsafe-integer": {
+      "reference": "refuse:non_canonical_line",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 0 declares payloadHash 9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f but the payload hashes to 1b51b28b8b1e94b093110e2874e7850ef89b8e6677c1075e0127661be9d0952b"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 0"
+      }
+    },
+    "invalid-unchained-v0": {
+      "reference": "refuse:missing_chain_field",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: line 0 is missing chain field 'schemaVersion'"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Broken transcript at event 0"
+      }
+    }
+  },
+  "packages": {
+    "sealed-rust-serde": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: sealed package verification failed: Evidence Capsule ESVP transcript chain failed verification: line 6 declares payloadHash 943d919cdc6297acfe0e20e81cf9871edc7d59c569224d5a4510fe8b678e624d but the payload hashes to e0736afc161ed1043c3360d3d34028833254d728d534a5a52183a68fbc39e758"
+      },
+      "kelvinCli": {
+        "accepted": true,
+        "result": {
+          "events": 17,
+          "sealed": true,
+          "sealed_files": 5,
+          "sealed_warnings": [],
+          "transcript_chain_head": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+          "trusted_key_fingerprint": "4fd19a72355026cd016894083d5c04e19cbad9cafd1232c83523bc85e1d28524",
+          "unique_artifacts": 3,
+          "unlisted_files": [],
+          "verified": true
+        }
+      }
+    },
+    "sealed-swift-foundation": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "verified"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "This sealed package was not written by `kelvin run` (no report.json); verify it with kelvin-node verify-transcript"
+      }
+    },
+    "sealed-rfc8785": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: sealed package verification failed: Evidence Capsule ESVP transcript chain failed verification: line 0 declares payloadHash 9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f but the payload hashes to 1b51b28b8b1e94b093110e2874e7850ef89b8e6677c1075e0127661be9d0952b"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Payload mismatch at event 0"
+      }
+    },
+    "sealed-rust-serde-portable": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "true",
+        "gaps": "",
+        "status": "verified"
+      },
+      "kelvinCli": {
+        "accepted": true,
+        "result": {
+          "events": 17,
+          "sealed": true,
+          "sealed_files": 5,
+          "sealed_warnings": [],
+          "transcript_chain_head": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+          "trusted_key_fingerprint": "4fd19a72355026cd016894083d5c04e19cbad9cafd1232c83523bc85e1d28524",
+          "unique_artifacts": 3,
+          "unlisted_files": [],
+          "verified": true
+        }
+      }
+    },
+    "sealed-truncated-resealed": {
+      "reference": "accept",
+      "kelvinNode": {
+        "accepted": true,
+        "chainVerified": "true",
+        "sessionComplete": "false",
+        "gaps": "the transcript does not end with a session_finished event (it ends with 'checkpoint')",
+        "status": "verified"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Incomplete or unanchored transcript"
+      }
+    },
+    "tampered-transcript-after-seal": {
+      "reference": "refuse:artifact_mismatch",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: sealed package verification failed: Evidence Capsule artifact failed integrity verification: transcript.jsonl"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Artifact mismatch: transcript.jsonl"
+      }
+    },
+    "tampered-manifest-after-seal": {
+      "reference": "refuse:manifest_digest_mismatch",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: sealed package verification failed: Evidence Capsule signature does not match the trusted Kelvin identity."
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Untrusted signature: manifest digest mismatch"
+      }
+    },
+    "untrusted-key": {
+      "reference": "refuse:untrusted_key",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: sealed package verification failed: Evidence Capsule signature does not match the trusted Kelvin identity."
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Untrusted signature: the package was sealed by key ca57d4b50b3952c1, which is not a trusted key"
+      }
+    },
+    "anchor-mismatch": {
+      "reference": "refuse:chain_head_mismatch",
+      "kelvinNode": {
+        "accepted": false,
+        "exit": 1,
+        "signal": null,
+        "reason": "[kelvin-node] error: sealed package verification failed: Evidence Capsule ESVP transcript chain failed verification: line 6 declares payloadHash 943d919cdc6297acfe0e20e81cf9871edc7d59c569224d5a4510fe8b678e624d but the payload hashes to e0736afc161ed1043c3360d3d34028833254d728d534a5a52183a68fbc39e758"
+      },
+      "kelvinCli": {
+        "accepted": false,
+        "exit": 2,
+        "signal": null,
+        "reason": "Sealed manifest does not match the transcript"
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "specSection": "12.2",
+  "machines": {
+    "executionAttemptState": {
+      "initialStates": ["offered"],
+      "states": [
+        "offered",
+        "leased",
+        "preparing",
+        "running",
+        "evaluating",
+        "rendering",
+        "uploading",
+        "cancel_requested",
+        "succeeded",
+        "failed",
+        "abandoned",
+        "cancelled"
+      ],
+      "terminalStates": ["succeeded", "failed", "abandoned", "cancelled"],
+      "allowed": {
+        "offered": ["leased", "cancel_requested", "failed", "abandoned"],
+        "leased": ["preparing", "cancel_requested", "failed", "abandoned"],
+        "preparing": ["running", "cancel_requested", "failed", "abandoned"],
+        "running": ["evaluating", "cancel_requested", "failed", "abandoned"],
+        "evaluating": ["rendering", "cancel_requested", "failed", "abandoned"],
+        "rendering": ["uploading", "cancel_requested", "failed", "abandoned"],
+        "uploading": ["succeeded", "cancel_requested", "failed", "abandoned"],
+        "cancel_requested": ["cancelled", "failed", "abandoned"],
+        "succeeded": [],
+        "failed": [],
+        "abandoned": [],
+        "cancelled": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "running",
+          "to": "cancelled",
+          "reason": "cancelling an active attempt passes through cancel_requested"
+        },
+        {
+          "from": "uploading",
+          "to": "cancelled",
+          "reason": "cancelling an active attempt passes through cancel_requested"
+        },
+        {
+          "from": "offered",
+          "to": "running",
+          "reason": "an attempt cannot run before it is leased and prepared"
+        },
+        {
+          "from": "leased",
+          "to": "succeeded",
+          "reason": "success requires evidence evaluated, rendered and uploaded"
+        },
+        {
+          "from": "uploading",
+          "to": "running",
+          "reason": "the pipeline never moves backwards; a retry is a new attempt"
+        },
+        {
+          "from": "running",
+          "to": "running",
+          "reason": "a duplicate event is acknowledged but never re-applied"
+        },
+        {
+          "from": "succeeded",
+          "to": "uploading",
+          "reason": "terminal states never reopen; a retry is a new attempt"
+        }
+      ]
+    },
+    "cleanupState": {
+      "initialStates": ["not_started"],
+      "states": ["not_started", "pending", "running", "completed", "quarantined"],
+      "terminalStates": ["completed", "quarantined"],
+      "allowed": {
+        "not_started": ["pending"],
+        "pending": ["running"],
+        "running": ["completed", "quarantined"],
+        "completed": [],
+        "quarantined": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "not_started",
+          "to": "completed",
+          "reason": "the job never pretends cleanup finished before the Node confirms it"
+        },
+        {
+          "from": "pending",
+          "to": "completed",
+          "reason": "an offline Node leaves cleanup pending; only a run can complete it"
+        },
+        {
+          "from": "completed",
+          "to": "running",
+          "reason": "terminal states never reopen"
+        },
+        {
+          "from": "quarantined",
+          "to": "completed",
+          "reason": "a quarantined resource is released by a human, not by the machine"
+        }
+      ]
+    }
+  }
+}

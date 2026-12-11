@@ -1,0 +1,12 @@
+[package]
+name = "esvp-v1-rust-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Pinned to the versions kelvin-seal/cli/Cargo.lock resolves (serde_json 1.0.154 -> zmij 1.0.23),
+# with default features, exactly like the Kelvin CLI.
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"
+base64 = "0.22"

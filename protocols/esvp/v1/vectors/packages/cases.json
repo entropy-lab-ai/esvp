@@ -1,0 +1,136 @@
+{
+  "generatedBy": "generate.mjs",
+  "trustedKey": "keys/test-seal-key.pub",
+  "packages": [
+    {
+      "name": "sealed-rust-serde",
+      "path": "packages/sealed-rust-serde",
+      "fromCase": "valid-rust-serde",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 17,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": true,
+        "gaps": [],
+        "unlisted": []
+      },
+      "note": "Sealed like `kelvin run` (report.json, Rust manifest). kelvin-node refuses it today (D1, latency_ms 881.2)."
+    },
+    {
+      "name": "sealed-swift-foundation",
+      "path": "packages/sealed-swift-foundation",
+      "fromCase": "valid-swift-foundation",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 8,
+        "chainHead": "f2119b3068fa8f265a6559406ad4fb170dd85000533e3f7183ec951a88b2a267",
+        "sessionComplete": true,
+        "gaps": [],
+        "unlisted": []
+      },
+      "note": "Sealed like the Swift Node (no report.json). kelvin-cli hands it to kelvin-node by design."
+    },
+    {
+      "name": "sealed-rfc8785",
+      "path": "packages/sealed-rfc8785",
+      "fromCase": "valid-rfc8785",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": true,
+        "mode": "rfc8785",
+        "events": 17,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": true,
+        "gaps": [],
+        "unlisted": []
+      },
+      "note": "rfc8785 mode. Valid for this spec; every verifier shipped before it refuses (fail closed)."
+    },
+    {
+      "name": "sealed-rust-serde-portable",
+      "path": "packages/sealed-rust-serde-portable",
+      "fromCase": "valid-rust-serde-portable",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 17,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": true,
+        "gaps": [],
+        "unlisted": []
+      },
+      "note": "Portable numbers: every shipped verifier accepts it."
+    },
+    {
+      "name": "sealed-truncated-resealed",
+      "path": "packages/sealed-truncated-resealed",
+      "fromCase": "valid-truncated-incomplete",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 16,
+        "chainHead": "ad2e153fa0e897c838296f40f7e409d9405bc0e16af6f2d0882d2a36e3af97b8",
+        "sessionComplete": false,
+        "gaps": [
+          "not_terminated"
+        ],
+        "unlisted": []
+      },
+      "note": "Transcript truncated before sealing, anchors consistent: integrity holds, sessionComplete false."
+    },
+    {
+      "name": "tampered-transcript-after-seal",
+      "path": "packages/tampered-transcript-after-seal",
+      "fromCase": "valid-rust-serde",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": false,
+        "code": "artifact_mismatch",
+        "line": null
+      },
+      "note": "One transcript byte changed after sealing (same length)."
+    },
+    {
+      "name": "tampered-manifest-after-seal",
+      "path": "packages/tampered-manifest-after-seal",
+      "fromCase": "valid-rust-serde",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": false,
+        "code": "manifest_digest_mismatch",
+        "line": null
+      },
+      "note": "capsule.json edited after signing."
+    },
+    {
+      "name": "untrusted-key",
+      "path": "packages/untrusted-key",
+      "fromCase": "valid-rust-serde",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": false,
+        "code": "untrusted_key",
+        "line": null
+      },
+      "note": "Validly signed by other-test-seal-key, which the verifier does not trust."
+    },
+    {
+      "name": "anchor-mismatch",
+      "path": "packages/anchor-mismatch",
+      "fromCase": "valid-rust-serde",
+      "trustedKey": "keys/test-seal-key.pub",
+      "expect": {
+        "ok": false,
+        "code": "chain_head_mismatch",
+        "line": null
+      },
+      "note": "Signed manifest anchors a different chain head."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "specSection": "12.1",
+  "machines": {
+    "evidenceJobState": {
+      "initialStates": ["created"],
+      "states": [
+        "created",
+        "awaiting_execution_approval",
+        "queued",
+        "active",
+        "cancel_requested",
+        "completed",
+        "execution_failed",
+        "cancelled",
+        "expired"
+      ],
+      "terminalStates": ["completed", "execution_failed", "cancelled", "expired"],
+      "allowed": {
+        "created": ["awaiting_execution_approval", "queued", "cancelled", "expired"],
+        "awaiting_execution_approval": ["queued", "cancelled", "expired"],
+        "queued": ["active", "cancel_requested", "expired"],
+        "active": ["completed", "execution_failed", "cancel_requested", "expired"],
+        "cancel_requested": ["cancelled", "completed", "execution_failed"],
+        "completed": [],
+        "execution_failed": [],
+        "cancelled": [],
+        "expired": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "queued",
+          "to": "cancelled",
+          "reason": "cancelling a queued job passes through cancel_requested"
+        },
+        {
+          "from": "active",
+          "to": "cancelled",
+          "reason": "cancelling an active job passes through cancel_requested"
+        },
+        {
+          "from": "created",
+          "to": "active",
+          "reason": "a job must be queued before it becomes active"
+        },
+        {
+          "from": "queued",
+          "to": "completed",
+          "reason": "completed requires an attempt that ran and sealed evidence"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "reason": "a duplicate event is acknowledged but never re-applied"
+        },
+        {
+          "from": "completed",
+          "to": "active",
+          "reason": "terminal states never reopen; a correction creates a new version"
+        },
+        {
+          "from": "cancelled",
+          "to": "active",
+          "reason": "terminal states never reopen"
+        }
+      ]
+    }
+  }
+}

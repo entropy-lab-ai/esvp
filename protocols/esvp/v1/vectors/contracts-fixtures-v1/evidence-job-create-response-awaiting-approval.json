@@ -1,0 +1,11 @@
+{
+  "id": "job_02jd5f7g9h1k3m5n7p9q1r3s5t",
+  "state": "awaiting_execution_approval",
+  "policyDecision": "requires_approval",
+  "createdAt": "2026-07-24T14:04:59Z",
+  "links": {
+    "self": "/v1/evidence-jobs/job_02jd5f7g9h1k3m5n7p9q1r3s5t",
+    "events": "/v1/evidence-jobs/job_02jd5f7g9h1k3m5n7p9q1r3s5t/events"
+  },
+  "approvalRequestId": "apr_01hzx8k4m2n7p9q3r5t6v8w0y2"
+}

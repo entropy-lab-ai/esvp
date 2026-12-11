@@ -12,7 +12,8 @@
     "docs:build": "npm run build --workspace @entropy-lab-ai/esvp-docs",
     "docs:start": "npm run start --workspace @entropy-lab-ai/esvp-docs",
     "docs:lint": "npm run lint --workspace @entropy-lab-ai/esvp-docs",
-    "server:reference": "node esvp-server-reference/cli.js"
+    "server:reference": "node esvp-server-reference/cli.js",
+    "protocol:check": "node protocols/esvp/v1/vectors/check.mjs"
   },
   "engines": {
     "node": ">=20"

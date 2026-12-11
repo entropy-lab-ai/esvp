@@ -1,0 +1,11 @@
+{
+  "type": "attempt.reject",
+  "protocolVersion": 1,
+  "nodeId": "node_08wx1y3z5a7b9c1d3e5f7g9h1j",
+  "attemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+  "leaseId": "lease_02jd5f7g9h1k3m5n7p9q1r3s5t",
+  "fencingToken": 7,
+  "reason": "RUNTIME_UNAVAILABLE",
+  "message": "runtime build 22A3354 is not installed on this Node",
+  "rejectedAt": "2026-07-24T14:05:01Z"
+}

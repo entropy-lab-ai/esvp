@@ -1,0 +1,14 @@
+{
+  "type": "node.heartbeat",
+  "protocolVersion": 1,
+  "nodeId": "node_08wx1y3z5a7b9c1d3e5f7g9h1j",
+  "sequence": 42,
+  "activeAttemptIds": ["att_07tv0w2x4y6z8a0b2c4d6e8f0g"],
+  "queueState": {
+    "queuedJobs": 0,
+    "activeAttempts": 1,
+    "buildState": "idle"
+  },
+  "policyDigest": "8ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f0",
+  "sentAt": "2026-07-24T14:10:30Z"
+}

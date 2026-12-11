@@ -1,0 +1,18 @@
+{"t":0,"type":"session_started","session_id":"s-happy-001","target":"android_fake","meta":{"generated_by":"runtime/reference","recipe":"happy-path"}}
+{"t":0,"type":"action","name":"launch","args":{"appId":"com.entropy.demo"}}
+{"t":120,"type":"checkpoint","label":"launch","ui_hash":"7d493b94b81325cb0b16509ae7995f5909c6de4005f3bf3a6c28be8072ec59fd","screen_hash":"f5499af58ee054934054f324e22fb1df9986dd6d88a1e112b94b7806e06675db","state_hash":"d0f295e2fcdf5ab18beb87aca3b4f43733532237bbb9b37d90d605eafe167691"}
+{"t":120,"type":"action","name":"tap","args":{"selector":"#search_input"}}
+{"t":200,"type":"action","name":"type","args":{"text":"entropy lab"}}
+{"t":333,"type":"checkpoint","label":"type","ui_hash":"cb8305a29322db306c00268ee5166524fab74b998bd40dec7818aabc43a8ce6e","screen_hash":"1fa38af1dd89de1689ac1166f81bfe7598a865a08b349c03993a5d684190c602","state_hash":"eeffb8538b625068670191c04be6f3387ecfefb3f5095f10c2f0355b854add91"}
+{"t":333,"type":"action","name":"tap","args":{"selector":"#search_button"}}
+{"t":413,"type":"action","name":"waitFor","args":{"selector":"#result_1"}}
+{"t":533,"type":"checkpoint","label":"waitFor","ui_hash":"6a209d756bbcd24136f110fe9d67c30dab4d02bccae79cbda2555422e14f4a3f","screen_hash":"87baf6f815e034489409520e954d742e97359e67fa45078a1d09021cf32aae3d","state_hash":"1dd3caa343da3353b74685257631dd1df3b7837a27f8e2e5e72fc24847dd807c"}
+{"t":533,"type":"action","name":"screenshot","args":{}}
+{"t":643,"type":"artifact","kind":"screenshot","path":"artifacts/001-screenshot.png.fake","sha256":"d022bff226db6af5c6c48980b71ae0193a51d2101b4772a881e936a72a4f3daa","bytes":278,"meta":{"screen":"search_results"}}
+{"t":643,"type":"action","name":"getUITree","args":{}}
+{"t":738,"type":"artifact","kind":"ui_tree","path":"artifacts/002-ui_tree.xml","sha256":"6a209d756bbcd24136f110fe9d67c30dab4d02bccae79cbda2555422e14f4a3f","bytes":835,"meta":{"screen":"search_results"}}
+{"t":738,"type":"action","name":"tap","args":{"selector":"#result_1"}}
+{"t":818,"type":"checkpoint","label":"tap","ui_hash":"35ef7b52707507ffade5242f0c4b8c5c8e7fd76a4412f55a8dda979bef79698a","screen_hash":"41551a1a921dcab78de6092bdcbb82c49215c6d0e34cf5a104ebbffd869f6e9d","state_hash":"d94867ccea24df3715b800a615b568d68ee709f754a069c92349f012ac3006f9"}
+{"t":818,"type":"action","name":"screenshot","args":{}}
+{"t":928,"type":"artifact","kind":"screenshot","path":"artifacts/003-screenshot.png.fake","sha256":"72c95cd1037697a88e556c8dacffb1709479df18b129caa54adf09140a41534e","bytes":156,"meta":{"screen":"result_detail"}}
+{"t":928,"type":"session_finished","status":"ok"}

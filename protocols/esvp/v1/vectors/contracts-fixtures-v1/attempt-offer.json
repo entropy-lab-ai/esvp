@@ -1,0 +1,14 @@
+{
+  "type": "attempt.offer",
+  "protocolVersion": 1,
+  "commandId": "cmd_09yz2a4b6c8d0e2f4g6h8j0k2m",
+  "organizationId": "org_01hzx8k4m2n7p9q3r5t6v8w0y2",
+  "jobId": "job_01hzx8k4m2n7p9q3r5t6v8w0y2",
+  "attemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+  "attemptNumber": 1,
+  "requirementsDigest": "6b2d5c9e6b2d5c9e6b2d5c9e6b2d5c9e6b2d5c9e6b2d5c9e6b2d5c9e6b2d5c9e",
+  "leaseId": "lease_02jd5f7g9h1k3m5n7p9q1r3s5t",
+  "expiresAt": "2026-07-24T14:06:00Z",
+  "fencingToken": 7,
+  "offeredAt": "2026-07-24T14:05:00Z"
+}

@@ -1,0 +1,6 @@
+{
+  "WARNING": "TEST VECTOR KEY. Generated for protocols/esvp/v1/vectors only. Published on purpose. Never trust it for real evidence.",
+  "algorithm": "Ed25519",
+  "seed_base64": "6hNo6WZ3MFMHEdvX+Nfv6LI3ass85PLOa/5dM6WpwoY=",
+  "public_key_base64": "7g9rls+AHKH4kjnDZ/kDhqae0PfwV4JflykeRUckhg8="
+}

@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://esvp.dev/protocols/esvp/v1/schema.json",
+  "title": "ESVP v1 transcript line",
+  "description": "One line of an ESVP v1 transcript.jsonl (Entropy Session Virtualization Protocol), as Kelvin writes it: a payload object (`t`, `type` and the members of its event type) plus the chain members of README.md section 3. This schema checks SHAPE only. It cannot check the chain (sequence density, previousHash links, payloadHash recomputation): that is the verification algorithm of README.md section 5. Payloads are open (additionalProperties allowed) because Kelvin evolves events additively; members named here are typed when present. The root validates a transcript line; $defs also carries the cloud ESVPEvent envelope, the capsule manifest and signature, and the kelvin-cli report.",
+  "$ref": "#/$defs/transcriptLine",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256."
+    },
+    "genesisHash": {
+      "const": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "uuidLower": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Lowercase hyphenated UUID, as both writers produce for `id`."
+    },
+    "nonNegativeInteger": { "type": "integer", "minimum": 0 },
+    "rfc3339": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+
+    "chainMembers": {
+      "description": "README.md section 3. Present on every v1 line. In legacy mode (no `canonicalization`) verifiers require presence of all five and the integer 1 for schemaVersion; `id` is checked for type only in rfc8785 mode, but every writer emits a lowercase UUID.",
+      "type": "object",
+      "required": ["schemaVersion", "id", "sequence", "previousHash", "payloadHash"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "id": { "$ref": "#/$defs/uuidLower" },
+        "sequence": { "$ref": "#/$defs/nonNegativeInteger" },
+        "previousHash": { "$ref": "#/$defs/sha256" },
+        "payloadHash": { "$ref": "#/$defs/sha256" },
+        "canonicalization": {
+          "const": "rfc8785",
+          "description": "Absent: legacy mode (payload bytes by the lexical rule). \"rfc8785\": payload bytes are RFC 8785 JCS and the line itself is its own JCS form. Any other value is refused."
+        }
+      }
+    },
+
+    "payloadCommon": {
+      "type": "object",
+      "required": ["t", "type"],
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/nonNegativeInteger",
+          "description": "Milliseconds since the session started. Non-decreasing (the Swift writer makes it strictly increasing)."
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Event type. Open vocabulary: readers accept types they do not know."
+        }
+      }
+    },
+
+    "transcriptLine": {
+      "allOf": [
+        { "$ref": "#/$defs/chainMembers" },
+        { "$ref": "#/$defs/payloadCommon" },
+        { "$ref": "#/$defs/knownEventPayload" }
+      ]
+    },
+
+    "transcriptPayload": {
+      "description": "A payload as hashed: a line without its chain members.",
+      "allOf": [
+        { "$ref": "#/$defs/payloadCommon" },
+        { "$ref": "#/$defs/knownEventPayload" },
+        {
+          "not": {
+            "anyOf": [
+              { "required": ["schemaVersion"] },
+              { "required": ["id"] },
+              { "required": ["sequence"] },
+              { "required": ["previousHash"] },
+              { "required": ["payloadHash"] },
+              { "required": ["canonicalization"] }
+            ]
+          }
+        }
+      ]
+    },
+
+    "knownEventPayload": {
+      "description": "Dispatch on `type` for the event types Kelvin writes today. Unknown types pass.",
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "session_started" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_session_started" } },
+        { "if": { "properties": { "type": { "const": "action" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_action" } },
+        { "if": { "properties": { "type": { "const": "checkpoint" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_checkpoint" } },
+        { "if": { "properties": { "type": { "const": "artifact" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_artifact" } },
+        { "if": { "properties": { "type": { "const": "session_finished" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_session_finished" } },
+        { "if": { "properties": { "type": { "const": "screen" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_screen" } },
+        { "if": { "properties": { "type": { "const": "action_selected" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_action_selected" } },
+        { "if": { "properties": { "type": { "const": "action_observed" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_action_observed" } },
+        { "if": { "properties": { "type": { "const": "action_failed" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_action_failed" } },
+        { "if": { "properties": { "type": { "const": "stale_discard" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_stale_discard" } },
+        { "if": { "properties": { "type": { "const": "finish_refused" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_finish_refused" } },
+        { "if": { "properties": { "type": { "const": "answer_proposed" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_answer_proposed" } },
+        { "if": { "properties": { "type": { "const": "decision" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_decision" } },
+        { "if": { "properties": { "type": { "const": "decision_config" } }, "required": ["type"] }, "then": { "$ref": "#/$defs/event_decision_config" } }
+      ]
+    },
+
+    "event_session_started": {
+      "description": "First line of a complete session. v0 event, unchanged.",
+      "type": "object",
+      "required": ["session_id", "target"],
+      "properties": {
+        "session_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,160}$" },
+        "target": { "type": "string", "minLength": 1, "examples": ["ios_simulator", "android_device", "ios_device", "android_fake"] },
+        "meta": {
+          "type": "object",
+          "description": "Swift: goal, agent, screen{width,height}, build{...}. Rust: goal, package, device, scenario_sha256, apk_sha256 (or null); collect runs add pair, arm, rep, restore, plan_sha256, window_ms.",
+          "properties": {
+            "goal": { "type": "string" },
+            "agent": { "type": ["string", "null"] },
+            "screen": { "$ref": "#/$defs/screenSize" },
+            "scenario_sha256": { "$ref": "#/$defs/sha256" },
+            "apk_sha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+          }
+        }
+      }
+    },
+
+    "screenSize": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": { "width": { "type": "number" }, "height": { "type": "number" } }
+    },
+
+    "event_action": {
+      "description": "A device action. `name` is an open vocabulary: the 17 v0 names plus those Kelvin writes (see README.md section 6.2). Arguments differ per writer.",
+      "type": "object",
+      "required": ["name", "args"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["tap", "type", "keyevent", "wait", "waitFor", "swipe", "scrollUntil", "launch", "terminate", "openUrl", "back", "home", "screenshot", "getUITree", "screenrecord", "network.configure", "network.clear", "long_press", "drag", "menu", "enter", "text", "fill", "clear_state", "relaunch", "restore", "system_ui_wait", "effects_start", "no_touch"]
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "selector": { "type": "string" },
+            "label": { "type": ["string", "null"] },
+            "by": { "type": "string", "examples": ["decision"] },
+            "appId": { "type": "string" },
+            "bundle_id": { "type": "string" },
+            "from": { "$ref": "#/$defs/point" },
+            "to": { "$ref": "#/$defs/point" },
+            "ms": { "$ref": "#/$defs/nonNegativeInteger" },
+            "text": { "type": "string", "description": "Masked as \"•••\" by the Swift writer." },
+            "masked": { "type": "boolean" },
+            "character_count": { "$ref": "#/$defs/nonNegativeInteger" },
+            "chars": { "$ref": "#/$defs/nonNegativeInteger" },
+            "verified": { "type": "boolean" },
+            "_gesture_resolution": {
+              "type": "object",
+              "required": ["x1", "y1", "x2", "y2", "duration", "screen"],
+              "properties": {
+                "x1": { "type": "number" }, "y1": { "type": "number" },
+                "x2": { "type": "number" }, "y2": { "type": "number" },
+                "duration": { "type": "number" },
+                "screen": { "$ref": "#/$defs/screenSize" }
+              }
+            },
+            "_selector_resolution": { "type": "object" }
+          }
+        }
+      }
+    },
+
+    "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
+
+    "event_checkpoint": {
+      "description": "A named state. v0 required ui_hash/screen_hash/state_hash; the Swift writer emits only `label`, so v1 makes every member optional.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "ui_hash": { "type": "string" },
+        "screen_hash": { "type": "string" },
+        "state_hash": { "type": "string" },
+        "by": { "type": "string" }
+      }
+    },
+
+    "event_artifact": {
+      "description": "A file of the package, bound by digest. kelvin-cli requires `path` to be one path component and the digest to match the sealed file.",
+      "type": "object",
+      "required": ["kind", "path", "sha256", "bytes"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["screenshot", "ui_tree", "logcat", "video", "debug_asset", "network_profile", "network_trace", "action_observation", "decision_prompt", "decision_frame", "decision_request", "effects", "effects_comparable", "checkpoint", "policy", "settle"]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "$ref": "#/$defs/nonNegativeInteger" },
+        "meta": { "type": "object" }
+      }
+    },
+
+    "event_session_finished": {
+      "description": "Last line of a complete session. `status` is the verdict the manifest seals.",
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["ok", "failed"] },
+        "error": { "type": "string" },
+        "answer": { "type": ["string", "null"] },
+        "agent_steps": { "$ref": "#/$defs/nonNegativeInteger" }
+      }
+    },
+
+    "event_screen": {
+      "type": "object",
+      "required": ["when", "observation_hash"],
+      "properties": {
+        "when": { "enum": ["before", "after"] },
+        "sig": { "type": "string" },
+        "observation_hash": { "$ref": "#/$defs/sha256" }
+      }
+    },
+
+    "event_action_selected": {
+      "description": "What the chooser decided, before Kelvin executes it. source_hash/decision_hash name artifacts sealed earlier in the transcript.",
+      "type": "object",
+      "required": ["source_hash", "decision"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "source_hash": { "$ref": "#/$defs/sha256" },
+        "decision_hash": { "$ref": "#/$defs/sha256" },
+        "decision": { "type": ["string", "object"] }
+      }
+    },
+
+    "event_action_observed": {
+      "description": "What the device showed after an action. same_tree is null when the basis is the frame.",
+      "type": "object",
+      "required": ["step", "source_hash", "observation_hash", "cycle_us"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "source_hash": { "$ref": "#/$defs/sha256" },
+        "observation_hash": { "$ref": "#/$defs/sha256" },
+        "basis": { "enum": ["tree", "frame"] },
+        "same_tree": { "type": ["boolean", "null"] },
+        "visible_change": { "type": ["boolean", "null"] },
+        "effective": { "type": "boolean" },
+        "cycle_us": { "$ref": "#/$defs/nonNegativeInteger" }
+      }
+    },
+
+    "event_action_failed": {
+      "type": "object",
+      "required": ["step", "name", "error"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "name": { "type": "string" },
+        "error": { "type": "string" }
+      }
+    },
+
+    "event_stale_discard": {
+      "description": "A choice made on a screen that changed before it could be executed, discarded unexecuted.",
+      "type": "object",
+      "required": ["step", "choice"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "choice": {}
+      }
+    },
+
+    "event_finish_refused": {
+      "description": "The chooser claimed the goal was reached and Kelvin refused the claim.",
+      "type": "object",
+      "required": ["step", "reason"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "reason": { "type": "string" },
+        "by": { "type": "string", "examples": ["answer"] }
+      }
+    },
+
+    "event_answer_proposed": {
+      "type": "object",
+      "required": ["step", "text"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "text": { "type": "string" }
+      }
+    },
+
+    "event_decision": {
+      "description": "One chooser call: model, request/prompt/reply digests, frame sizes, latency. `reply` may be truncated (reply_truncated).",
+      "type": "object",
+      "required": ["step", "chooser"],
+      "properties": {
+        "step": { "$ref": "#/$defs/nonNegativeInteger" },
+        "decision": { "$ref": "#/$defs/nonNegativeInteger" },
+        "chooser": { "type": "string" },
+        "model": { "type": ["string", "null"] },
+        "model_requested": { "type": ["string", "null"] },
+        "endpoint_host": { "type": ["string", "null"] },
+        "prompt_sha256": { "$ref": "#/$defs/sha256" },
+        "prompt_artifact": { "type": ["string", "null"] },
+        "request_sha256": { "$ref": "#/$defs/sha256" },
+        "decision_hash": { "$ref": "#/$defs/sha256" },
+        "frame_size": { "$ref": "#/$defs/point" },
+        "model_frame_size": { "$ref": "#/$defs/point" },
+        "target_px": { "type": "array" },
+        "http_status": { "type": "integer" },
+        "reply": { "type": "string" },
+        "reply_sha256": { "$ref": "#/$defs/sha256" },
+        "reply_truncated": { "type": "boolean" },
+        "usage": { "type": ["object", "null"] },
+        "latency_ms": { "type": "number", "description": "Rounded to 0.1 ms by the writer. Its Foundation form differs from its shortest form (divergence D1)." },
+        "scale_used": { "type": ["number", "null"] }
+      }
+    },
+
+    "event_decision_config": {
+      "type": "object",
+      "required": ["chooser"],
+      "properties": {
+        "chooser": { "type": "string" },
+        "endpoint_host": { "type": ["string", "null"] },
+        "model_requested": { "type": ["string", "null"] },
+        "max_tokens": { "$ref": "#/$defs/nonNegativeInteger" },
+        "thinking": { "type": "boolean" },
+        "history": { "$ref": "#/$defs/nonNegativeInteger" },
+        "settle_ms": { "$ref": "#/$defs/nonNegativeInteger" },
+        "scale": { "type": "number" },
+        "budget": { "$ref": "#/$defs/nonNegativeInteger" },
+        "system_prompt_sha256": { "$ref": "#/$defs/sha256" },
+        "coordinates": { "type": "string" },
+        "verification": { "enum": ["tree", "frame"] },
+        "answer_ends_task": { "type": "boolean" },
+        "selected_by": { "type": "string" }
+      }
+    },
+
+    "cloudEsvpEvent": {
+      "description": "Cloud form of one event (kelvin-cloud packages/contracts/src/esvp.ts, Swift KelvinContracts.ESVPEvent). Carries hashes, never the payload; the payload is the content-addressed segment whose SHA-256 is payloadHash. Mapping to a transcript line: README.md section 8.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "eventId", "executionAttemptId", "sequence", "previousHash", "type", "payloadHash", "occurredAt"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "eventId": { "type": "string", "pattern": "^evt_[0-9a-z]{8,64}$" },
+        "executionAttemptId": { "type": "string", "pattern": "^att_[0-9a-z]{8,64}$" },
+        "sequence": { "$ref": "#/$defs/nonNegativeInteger" },
+        "previousHash": { "$ref": "#/$defs/sha256" },
+        "type": { "type": "string", "minLength": 1 },
+        "payloadHash": { "$ref": "#/$defs/sha256" },
+        "occurredAt": { "$ref": "#/$defs/rfc3339" }
+      }
+    },
+
+    "capsuleManifest": {
+      "description": "capsule.json (README.md section 7.2). The signed bytes are the file as stored; field order and whitespace are not canonical and never re-serialized.",
+      "type": "object",
+      "required": ["formatVersion", "sessionID", "goal", "capsuleID", "startedAt", "completedAt", "status", "tukaCapabilityVersion", "tukaExitCode", "tukaFlags", "sourceVideoSHA256", "transcriptSHA256", "artifacts", "warnings"],
+      "properties": {
+        "formatVersion": { "enum": [1, 2] },
+        "sessionID": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,160}$" },
+        "goal": { "type": "string" },
+        "agent": { "type": ["string", "null"], "examples": ["kelvin-cli/0.2.0"] },
+        "platform": { "type": "string" },
+        "capsuleID": { "type": "string" },
+        "startedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+        "completedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+        "status": { "enum": ["ok", "failed"] },
+        "build": { "type": ["object", "null"] },
+        "tukaCapabilityVersion": { "type": "integer" },
+        "tukaExitCode": { "type": "integer" },
+        "tukaFlags": { "type": "array", "items": { "type": "string" } },
+        "sourceVideoSHA256": { "type": "string" },
+        "transcriptSHA256": { "$ref": "#/$defs/sha256" },
+        "esvpChainHead": { "$ref": "#/$defs/sha256" },
+        "esvpEventCount": { "type": "integer", "minimum": 1 },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "required": ["kind", "path", "bytes", "sha256"],
+            "properties": {
+              "kind": { "type": "string" },
+              "path": { "type": "string", "minLength": 1 },
+              "bytes": { "$ref": "#/$defs/nonNegativeInteger" },
+              "sha256": { "$ref": "#/$defs/sha256" }
+            }
+          }
+        },
+        "replayApp": { "type": ["object", "null"] },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "dependentRequired": { "esvpChainHead": ["esvpEventCount"], "esvpEventCount": ["esvpChainHead"] }
+    },
+
+    "capsuleSignature": {
+      "description": "capsule.sig. Ed25519 over the exact bytes of capsule.json (not over their hash).",
+      "type": "object",
+      "required": ["algorithm", "public_key_base64", "manifest_sha256", "signature_base64", "signed_at"],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "public_key_base64": { "type": "string", "description": "Raw 32-byte public key, base64. Claims who signed; trust comes only from a key held outside the package." },
+        "manifest_sha256": { "$ref": "#/$defs/sha256" },
+        "signature_base64": { "type": "string", "description": "Raw 64-byte signature, base64." },
+        "signed_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" }
+      }
+    },
+
+    "kelvinCliReport": {
+      "description": "report.json of a package written by `kelvin run` (Rust). Only the members the verifier binds are listed.",
+      "type": "object",
+      "required": ["session_id", "passed", "transcript_chain_head", "transcript_event_count"],
+      "properties": {
+        "session_id": { "type": "string" },
+        "passed": { "type": "boolean" },
+        "transcript_chain_head": { "$ref": "#/$defs/sha256" },
+        "transcript_event_count": { "type": "integer", "minimum": 1 },
+        "agent_steps": { "$ref": "#/$defs/nonNegativeInteger" },
+        "answer": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

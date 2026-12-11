@@ -1,0 +1,10 @@
+{
+  "id": "job_01hzx8k4m2n7p9q3r5t6v8w0y2",
+  "state": "queued",
+  "policyDecision": "allowed",
+  "createdAt": "2026-07-24T14:04:59Z",
+  "links": {
+    "self": "/v1/evidence-jobs/job_01hzx8k4m2n7p9q3r5t6v8w0y2",
+    "events": "/v1/evidence-jobs/job_01hzx8k4m2n7p9q3r5t6v8w0y2/events"
+  }
+}

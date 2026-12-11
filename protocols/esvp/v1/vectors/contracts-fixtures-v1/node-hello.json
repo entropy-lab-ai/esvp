@@ -1,0 +1,44 @@
+{
+  "type": "node.hello",
+  "protocolVersion": 1,
+  "nodeId": "node_08wx1y3z5a7b9c1d3e5f7g9h1j",
+  "organizationId": "org_01hzx8k4m2n7p9q3r5t6v8w0y2",
+  "appVersion": "0.0.3",
+  "macOSVersion": "15.5",
+  "xcodeVersion": "16.0",
+  "runtimes": ["22A3354"],
+  "deviceTypes": ["com.apple.CoreSimulator.SimDeviceType.iPhone-16"],
+  "cpu": {
+    "architecture": "arm64",
+    "cores": 10
+  },
+  "memoryBytes": 34359738368,
+  "codecs": ["h264", "hevc"],
+  "dependencies": {
+    "idbCompanion": {
+      "available": true,
+      "version": "1.1.7"
+    },
+    "tuka": {
+      "available": false
+    }
+  },
+  "interactiveExecutionApproval": true,
+  "configuredSlotLimit": 1,
+  "capacityProfiles": [
+    {
+      "runtime": "22A3354",
+      "workloadHash": "27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba",
+      "streamProfile": "live-720p30",
+      "measuredSlots": 1,
+      "validUntil": "2026-08-24T00:00:00Z"
+    }
+  ],
+  "queueState": {
+    "queuedJobs": 0,
+    "activeAttempts": 0,
+    "buildState": "idle"
+  },
+  "policyDigest": "8ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f0",
+  "sentAt": "2026-07-24T14:00:00Z"
+}

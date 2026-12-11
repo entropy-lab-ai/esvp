@@ -1,0 +1,8 @@
+{
+  "type": "live.execution.approval.requested",
+  "protocolVersion": 1,
+  "commandId": "lac_09yz2a4b6c8d0e2f4g6h8j0k2m",
+  "handoffId": "leh_08wx1y3z5a7b9c1d3e5f7g9h1j",
+  "subjectHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expiresAt": "2026-07-31T12:15:00Z"
+}

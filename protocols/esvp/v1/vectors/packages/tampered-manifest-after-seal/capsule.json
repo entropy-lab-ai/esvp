@@ -1,0 +1,51 @@
+{
+  "agent": "kelvin-cli/0.2.0",
+  "artifacts": [
+    {
+      "bytes": 24,
+      "kind": "screenshot",
+      "path": "frame-1.png",
+      "sha256": "a610f4d98b6de420ea3706524d1966701062e379457d6f350415e2873dc826e6"
+    },
+    {
+      "bytes": 76,
+      "kind": "ui_tree",
+      "path": "observation-a.xml",
+      "sha256": "a6b923abd796a74c36c39cadacd562bbac0503cbfa1a03c5f1498794ebc9ccb0"
+    },
+    {
+      "bytes": 77,
+      "kind": "ui_tree",
+      "path": "observation-b.xml",
+      "sha256": "549d595aa0d2d777ce4cefe9a41af5b824f87fb56bbcb96bfc45530fe055057c"
+    },
+    {
+      "bytes": 249,
+      "kind": "report",
+      "path": "report.json",
+      "sha256": "d42bb166f6ee9d444608d68ce38fd71633171d190a1ca96a790063363a019c4a"
+    },
+    {
+      "bytes": 7639,
+      "kind": "transcript",
+      "path": "transcript.jsonl",
+      "sha256": "8d996fb55bc025cbd575fb35d567d0431c353c6097ea8df4c337fe6708d5f835"
+    }
+  ],
+  "capsuleID": "00000000-0000-4000-8000-F62B62C4376C",
+  "completedAt": "2026-12-11T00:00:02Z",
+  "esvpChainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+  "esvpEventCount": 17,
+  "formatVersion": 2,
+  "goal": "Save a nota",
+  "platform": "android",
+  "sessionID": "kelvin-android-vector-0001",
+  "sourceVideoSHA256": "",
+  "startedAt": "2026-12-11T00:00:00Z",
+  "status": "ok",
+  "transcriptSHA256": "8d996fb55bc025cbd575fb35d567d0431c353c6097ea8df4c337fe6708d5f835",
+  "tukaCapabilityVersion": 0,
+  "tukaExitCode": 0,
+  "tukaFlags": [],
+  "warnings": []
+}

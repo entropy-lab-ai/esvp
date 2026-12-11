@@ -1,0 +1,10 @@
+{
+  "type": "attempt.event",
+  "protocolVersion": 1,
+  "attemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+  "sequence": 3,
+  "state": "running",
+  "payloadHash": "5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b",
+  "fencingToken": 7,
+  "occurredAt": "2026-07-24T14:05:22Z"
+}

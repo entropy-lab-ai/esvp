@@ -1,0 +1,2380 @@
+{
+  "note": "Outputs are UTF-8 text of the canonical bytes; sha256 is over those bytes. Inputs are single JSON objects.",
+  "summary": {
+    "total": 99,
+    "foundation_vs_serde_differ": 51,
+    "foundation_vs_rfc8785_differ": 46,
+    "serde_vs_rfc8785_differ": 26
+  },
+  "cases": [
+    {
+      "id": "c000",
+      "input": "{\"v\":0.1}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.10000000000000001}",
+        "sha256": "3197afc381d34b8b9fbd687b0a4dd6c763e93679a2e6695da5f46b4fde6b6bf1"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.1}",
+        "sha256": "8ec9c466832e74cab1700269790aa649b06fb67989ecf3ac8e6e3c2e5cde2b3a"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.1}",
+        "sha256": "8ec9c466832e74cab1700269790aa649b06fb67989ecf3ac8e6e3c2e5cde2b3a"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c001",
+      "input": "{\"v\":0.2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.20000000000000001}",
+        "sha256": "ac2ee31cb4c7537c4f67c5ee67f46ba86587b2a8607aeeaaf65c7650e2a915a5"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.2}",
+        "sha256": "362e67142aecf6b2a658b10aefcbdb0c24d6fc420fef6f6f0ce99ea99395bc70"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.2}",
+        "sha256": "362e67142aecf6b2a658b10aefcbdb0c24d6fc420fef6f6f0ce99ea99395bc70"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c002",
+      "input": "{\"v\":0.30000000000000004}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.30000000000000004}",
+        "sha256": "a02d5e22a1821d2ae6d9bfbd6f9f85a2622dd7f07dd0400b34204e8874ae2387"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.30000000000000004}",
+        "sha256": "a02d5e22a1821d2ae6d9bfbd6f9f85a2622dd7f07dd0400b34204e8874ae2387"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.30000000000000004}",
+        "sha256": "a02d5e22a1821d2ae6d9bfbd6f9f85a2622dd7f07dd0400b34204e8874ae2387"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c003",
+      "input": "{\"v\":1.0}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1}",
+        "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.0}",
+        "sha256": "f3c8be97307d38261061fa08e74365e54a239cddb1d189f3bea18022adbe2f35"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1}",
+        "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c004",
+      "input": "{\"v\":12.0}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":12}",
+        "sha256": "90ff11693e6e03b9a1627c68f26b816e168efa54c62edfe173d4d5b0894f3b0f"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":12.0}",
+        "sha256": "9f57633d92a0fccbd82661f2becca12da28534653e571aeffb8bfb01a4cb64f0"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":12}",
+        "sha256": "90ff11693e6e03b9a1627c68f26b816e168efa54c62edfe173d4d5b0894f3b0f"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c005",
+      "input": "{\"v\":100}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c006",
+      "input": "{\"v\":-0}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":-0.0}",
+        "sha256": "3804efdcecdab4b071c214185d5593cb6c3f0d386b6dd057bacd0e3740459dff"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c007",
+      "input": "{\"v\":-0.0}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":-0}",
+        "sha256": "e85e589142194db46bfb208f04dfe281c4b66ee6d5ad66e5bf48e9e134379880"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":-0.0}",
+        "sha256": "3804efdcecdab4b071c214185d5593cb6c3f0d386b6dd057bacd0e3740459dff"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c008",
+      "input": "{\"v\":0}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c009",
+      "input": "{\"v\":1e21}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1e+21}",
+        "sha256": "9e24d139b060bd89f98e510a1e34d48fade6aeb668a016e6fb2e296762a3aefa"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e+21}",
+        "sha256": "9e24d139b060bd89f98e510a1e34d48fade6aeb668a016e6fb2e296762a3aefa"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1e+21}",
+        "sha256": "9e24d139b060bd89f98e510a1e34d48fade6aeb668a016e6fb2e296762a3aefa"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c010",
+      "input": "{\"v\":1e20}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1e+20}",
+        "sha256": "9bf60b674cec0a4c86e007f2b905105ca0ae8ab3ec1cd47875749d4dc10d7b54"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e+20}",
+        "sha256": "9bf60b674cec0a4c86e007f2b905105ca0ae8ab3ec1cd47875749d4dc10d7b54"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":100000000000000000000}",
+        "sha256": "8e85c1241e1aebc42bf95fcc16c0fef8b6d1de48d57f31096b9a7be664c2cebb"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c011",
+      "input": "{\"v\":1e22}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1e+22}",
+        "sha256": "8ab036087fb40281983a74a1ac55233c5d87421833f7c4b113da5a2ce420ea74"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e+22}",
+        "sha256": "8ab036087fb40281983a74a1ac55233c5d87421833f7c4b113da5a2ce420ea74"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1e+22}",
+        "sha256": "8ab036087fb40281983a74a1ac55233c5d87421833f7c4b113da5a2ce420ea74"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c012",
+      "input": "{\"v\":123456789012345680000}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":123456789012345680000}",
+        "sha256": "737617cd965789f40c7f9f7a9b5d65aa195521945c96074bf5d81f6b4bf0dcb0"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.2345678901234567e+20}",
+        "sha256": "9899ebcfd9025d9ad023a0a426ff34d8ce104a8770e3dd1647237087710b1465"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":123456789012345680000}",
+        "sha256": "737617cd965789f40c7f9f7a9b5d65aa195521945c96074bf5d81f6b4bf0dcb0"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c013",
+      "input": "{\"v\":1e-7}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9.9999999999999995e-08}",
+        "sha256": "f6e7b331e839686ec80c8cdaead19f92de24e65c1f385c4a998e6f4c62f03dad"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e-7}",
+        "sha256": "3a28f15de586a90e5f896f27e39cd7d7e4022dcccc3a795c373d64a52661987f"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1e-7}",
+        "sha256": "3a28f15de586a90e5f896f27e39cd7d7e4022dcccc3a795c373d64a52661987f"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c014",
+      "input": "{\"v\":0.000001}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9.9999999999999995e-07}",
+        "sha256": "429ee36b8744544dbe753317adc980b4b9eaba7f4b92697227a4cdef41981224"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e-6}",
+        "sha256": "cf404e2af933e2e9e5c3a7fdce9188de89827180aa8b87c5b952f4867ccd06c0"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.000001}",
+        "sha256": "3aa9586a53796d5603f503d4de60992e055fc4e3fb594c0de84bdc7616df2dd9"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c015",
+      "input": "{\"v\":1e-6}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9.9999999999999995e-07}",
+        "sha256": "429ee36b8744544dbe753317adc980b4b9eaba7f4b92697227a4cdef41981224"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e-6}",
+        "sha256": "cf404e2af933e2e9e5c3a7fdce9188de89827180aa8b87c5b952f4867ccd06c0"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.000001}",
+        "sha256": "3aa9586a53796d5603f503d4de60992e055fc4e3fb594c0de84bdc7616df2dd9"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c016",
+      "input": "{\"v\":1234.5678}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1234.5678}",
+        "sha256": "304a79a28dd1d2e21c7177f886900f4eb9b2d89e0acd652c90fbd200f87d1e9d"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1234.5678}",
+        "sha256": "304a79a28dd1d2e21c7177f886900f4eb9b2d89e0acd652c90fbd200f87d1e9d"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1234.5678}",
+        "sha256": "304a79a28dd1d2e21c7177f886900f4eb9b2d89e0acd652c90fbd200f87d1e9d"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c017",
+      "input": "{\"v\":3.141592653589793}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":3.1415926535897931}",
+        "sha256": "5c61e40fc0b41d964fe761d021094f2bf1f0ab2f03d946d9a0cfbdca16e6638b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":3.141592653589793}",
+        "sha256": "cdd3008db853a8e03eb7b454c6a41422239953ea02b6cadd45d7575877c3088b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":3.141592653589793}",
+        "sha256": "cdd3008db853a8e03eb7b454c6a41422239953ea02b6cadd45d7575877c3088b"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c018",
+      "input": "{\"v\":2.5e-5}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":2.5000000000000001e-05}",
+        "sha256": "081ee782c23468cd1ffff437f8823f25569f538614c451f096bbcf41c9689fcb"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.000025}",
+        "sha256": "db3f70482b89703b783c8e05580e0b9b26c5243d60236935c728775c77a5a0d5"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.000025}",
+        "sha256": "db3f70482b89703b783c8e05580e0b9b26c5243d60236935c728775c77a5a0d5"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c019",
+      "input": "{\"v\":1.5e300}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1.5000000000000001e+300}",
+        "sha256": "6354b142c49fc1cede59d9822c8880ce1bb11d9d48e15a767d73360e1f9c4978"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.5e+300}",
+        "sha256": "95b30b777c58534c5ff679cb424137fc8ff41cf386fee857182a0b2a684e62b3"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1.5e+300}",
+        "sha256": "95b30b777c58534c5ff679cb424137fc8ff41cf386fee857182a0b2a684e62b3"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c020",
+      "input": "{\"v\":5e-324}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":4.9406564584124654e-324}",
+        "sha256": "e78ddea1a7937dbd43be5cceeae312be7fb38ccf3b908835ac066e6174b658b7"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":5e-324}",
+        "sha256": "8a00b7e065be3a20529e22853424bb565596997d86ddd6c27f9aff1b5c2222f8"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":5e-324}",
+        "sha256": "8a00b7e065be3a20529e22853424bb565596997d86ddd6c27f9aff1b5c2222f8"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c021",
+      "input": "{\"v\":1.7976931348623157e308}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1.7976931348623157e+308}",
+        "sha256": "f32207f77b481f587ac6ba1a5d229c7f99769a2fc0ca1ce8a636b6c6358dae4b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.7976931348623157e+308}",
+        "sha256": "f32207f77b481f587ac6ba1a5d229c7f99769a2fc0ca1ce8a636b6c6358dae4b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1.7976931348623157e+308}",
+        "sha256": "f32207f77b481f587ac6ba1a5d229c7f99769a2fc0ca1ce8a636b6c6358dae4b"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c022",
+      "input": "{\"v\":9007199254740992}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9007199254740992}",
+        "sha256": "e7b4b245a4ee0feb03c7c89a9f9a4fff2ef33d95b8fc40b016cd2620d49842bd"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":9007199254740992}",
+        "sha256": "e7b4b245a4ee0feb03c7c89a9f9a4fff2ef33d95b8fc40b016cd2620d49842bd"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":9007199254740992}",
+        "sha256": "e7b4b245a4ee0feb03c7c89a9f9a4fff2ef33d95b8fc40b016cd2620d49842bd"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c023",
+      "input": "{\"v\":9007199254740993}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9007199254740993}",
+        "sha256": "b33840c3287663f6da0c495884bd8d587474de0391f249e29a4115fd1229b6e1"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":9007199254740993}",
+        "sha256": "b33840c3287663f6da0c495884bd8d587474de0391f249e29a4115fd1229b6e1"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":9007199254740992}",
+        "sha256": "e7b4b245a4ee0feb03c7c89a9f9a4fff2ef33d95b8fc40b016cd2620d49842bd"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c024",
+      "input": "{\"v\":123456789012345678}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":123456789012345678}",
+        "sha256": "2168df38a7380b4129858eed1e42fd672e24cbd828dc1e826340b66e81472d72"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":123456789012345678}",
+        "sha256": "2168df38a7380b4129858eed1e42fd672e24cbd828dc1e826340b66e81472d72"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":123456789012345680}",
+        "sha256": "ac1990efe2ed727283b4afd00c539112a7e2f06b146eb6a79225e343b99b1be2"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c025",
+      "input": "{\"v\":9223372036854775807}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9223372036854775807}",
+        "sha256": "4d5d642a64e3c1a8e596e38aee8553a52eac57e39cf8c545a0960260c9a9af7d"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":9223372036854775807}",
+        "sha256": "4d5d642a64e3c1a8e596e38aee8553a52eac57e39cf8c545a0960260c9a9af7d"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":9223372036854776000}",
+        "sha256": "f0f80c0b0200eaf2d11f69a72d2104476df2042b56d0945d7b3bdc05bd56c270"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c026",
+      "input": "{\"v\":9223372036854775808}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":9223372036854775808}",
+        "sha256": "05125b0fc67eb1fee023e9bfa150be42c66a5c09738b97b8df20331704ef1e3c"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":9223372036854775808}",
+        "sha256": "05125b0fc67eb1fee023e9bfa150be42c66a5c09738b97b8df20331704ef1e3c"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":9223372036854776000}",
+        "sha256": "f0f80c0b0200eaf2d11f69a72d2104476df2042b56d0945d7b3bdc05bd56c270"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c027",
+      "input": "{\"v\":18446744073709551615}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":18446744073709551615}",
+        "sha256": "846afd99dea73da7038d6689d7f3295477e36ca591b3f7e5d2a7c10aef8d601a"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":18446744073709551615}",
+        "sha256": "846afd99dea73da7038d6689d7f3295477e36ca591b3f7e5d2a7c10aef8d601a"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":18446744073709552000}",
+        "sha256": "8ddc5662dfbcd57b3da723b460c66dccb57da6767abf73ccd6fb19e99f7ecaf5"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c028",
+      "input": "{\"v\":18446744073709551616}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":18446744073709551616}",
+        "sha256": "f429894757452b732330279b4314a7ff3140fba29799935078a0328d544343c3"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.8446744073709552e+19}",
+        "sha256": "fe89ce56b7f3da24f6d120fc25291035ffda2e4dbcdaa2f866d818d2efd000ba"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":18446744073709552000}",
+        "sha256": "8ddc5662dfbcd57b3da723b460c66dccb57da6767abf73ccd6fb19e99f7ecaf5"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c029",
+      "input": "{\"v\":-9223372036854775808}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":-9223372036854775808}",
+        "sha256": "9e52feb18cdc447ae70062ecd2e763c4d1cfac1607ac1b1499738f28cae639fb"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":-9223372036854775808}",
+        "sha256": "9e52feb18cdc447ae70062ecd2e763c4d1cfac1607ac1b1499738f28cae639fb"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":-9223372036854776000}",
+        "sha256": "80d18a43f213d11e059078f59788b03d62b46ba587452e50ee8f01610066db60"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c030",
+      "input": "{\"v\":-9223372036854775809}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":-9223372036854775809}",
+        "sha256": "17b3cb5dec17af647887b3ce0d336fbbe9c7335c4d2ab86c156b50a729ee0c9f"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":-9.223372036854776e+18}",
+        "sha256": "114b862af34c85e9cda334bc56d0e0070d5346759fa92f17699ee1b529feeb0e"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":-9223372036854776000}",
+        "sha256": "80d18a43f213d11e059078f59788b03d62b46ba587452e50ee8f01610066db60"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c031",
+      "input": "{\"v\":1E2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":100.0}",
+        "sha256": "c30d1fb4a93a4a500ba2a02cb3ebecd795280a2f80f5d4559df975805117d973"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c032",
+      "input": "{\"v\":1e+2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":100.0}",
+        "sha256": "c30d1fb4a93a4a500ba2a02cb3ebecd795280a2f80f5d4559df975805117d973"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":100}",
+        "sha256": "f5e217574b9ef3a1bbe39c848e3fe566a28b3ddfd4017eb8b2ccd5fae2379a61"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c033",
+      "input": "{\"v\":0.5}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.5}",
+        "sha256": "9193de9a397800de1df2aafda7c08d2dcb4250bb56cb33b3263772b211151a64"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.5}",
+        "sha256": "9193de9a397800de1df2aafda7c08d2dcb4250bb56cb33b3263772b211151a64"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.5}",
+        "sha256": "9193de9a397800de1df2aafda7c08d2dcb4250bb56cb33b3263772b211151a64"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c034",
+      "input": "{\"v\":1834.2913}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1834.2913000000001}",
+        "sha256": "7dd1b3e532430b5ae006c035ae5bd9b78281e259c40868fa06ab5fedfcfabec2"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1834.2913}",
+        "sha256": "3a40ea356b8e7ada4a54857a911b430bbb1f8b31a0b01e18b02d6cda9add1479"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1834.2913}",
+        "sha256": "3a40ea356b8e7ada4a54857a911b430bbb1f8b31a0b01e18b02d6cda9add1479"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c035",
+      "input": "{\"v\":42.000001}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":42.000000999999997}",
+        "sha256": "f3fa5daafbbd106cc7cbad74661f2c76bbab6881cee26baf89cb5a5a742104e4"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":42.000001}",
+        "sha256": "2b2fb32facaecf4e78bde7f2c47b86f0f089a67260550e6c316d82f1b6c6f914"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":42.000001}",
+        "sha256": "2b2fb32facaecf4e78bde7f2c47b86f0f089a67260550e6c316d82f1b6c6f914"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c036",
+      "input": "{\"v\":true,\"w\":false,\"x\":null}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":true,\"w\":false,\"x\":null}",
+        "sha256": "de4a5a006cf48e8ddb68988ac9d337c0b93bc244fae3076cc1c70161bc796150"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":true,\"w\":false,\"x\":null}",
+        "sha256": "de4a5a006cf48e8ddb68988ac9d337c0b93bc244fae3076cc1c70161bc796150"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":true,\"w\":false,\"x\":null}",
+        "sha256": "de4a5a006cf48e8ddb68988ac9d337c0b93bc244fae3076cc1c70161bc796150"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c037",
+      "input": "{\"v\":\"a/b\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"a/b\"}",
+        "sha256": "d5224c96f154b8d85af87c679cd5117188ea9c04798d45b631bee4427dc12c4e"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"a/b\"}",
+        "sha256": "d5224c96f154b8d85af87c679cd5117188ea9c04798d45b631bee4427dc12c4e"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"a/b\"}",
+        "sha256": "d5224c96f154b8d85af87c679cd5117188ea9c04798d45b631bee4427dc12c4e"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c038",
+      "input": "{\"v\":\"\\/\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"/\"}",
+        "sha256": "bdb187a5edda82e2f6c4647036231a38203a38916d0d803f1314ea390b68ff69"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"/\"}",
+        "sha256": "bdb187a5edda82e2f6c4647036231a38203a38916d0d803f1314ea390b68ff69"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"/\"}",
+        "sha256": "bdb187a5edda82e2f6c4647036231a38203a38916d0d803f1314ea390b68ff69"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c039",
+      "input": "{\"v\":\"é\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "60331ad111b2a28c0a0eb4b64cfd0ee20df99e19513cf4045cf572b96973ed14"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "60331ad111b2a28c0a0eb4b64cfd0ee20df99e19513cf4045cf572b96973ed14"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "60331ad111b2a28c0a0eb4b64cfd0ee20df99e19513cf4045cf572b96973ed14"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c040",
+      "input": "{\"v\":\"é\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "954f7f5a16c1a657e862141bed3361c7e795441976019d6efa8d751bdafd6eda"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "954f7f5a16c1a657e862141bed3361c7e795441976019d6efa8d751bdafd6eda"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "954f7f5a16c1a657e862141bed3361c7e795441976019d6efa8d751bdafd6eda"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c041",
+      "input": "{\"v\":\"é\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "60331ad111b2a28c0a0eb4b64cfd0ee20df99e19513cf4045cf572b96973ed14"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "60331ad111b2a28c0a0eb4b64cfd0ee20df99e19513cf4045cf572b96973ed14"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"é\"}",
+        "sha256": "60331ad111b2a28c0a0eb4b64cfd0ee20df99e19513cf4045cf572b96973ed14"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c042",
+      "input": "{\"v\":\"😀\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"😀\"}",
+        "sha256": "d3e54b11635291b9829749f9fbbbf3f2c4a9590e8806464567f15416f188fc3b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"😀\"}",
+        "sha256": "d3e54b11635291b9829749f9fbbbf3f2c4a9590e8806464567f15416f188fc3b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"😀\"}",
+        "sha256": "d3e54b11635291b9829749f9fbbbf3f2c4a9590e8806464567f15416f188fc3b"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c043",
+      "input": "{\"v\":\"😀\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"😀\"}",
+        "sha256": "d3e54b11635291b9829749f9fbbbf3f2c4a9590e8806464567f15416f188fc3b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"😀\"}",
+        "sha256": "d3e54b11635291b9829749f9fbbbf3f2c4a9590e8806464567f15416f188fc3b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"😀\"}",
+        "sha256": "d3e54b11635291b9829749f9fbbbf3f2c4a9590e8806464567f15416f188fc3b"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c044",
+      "input": "{\"v\":\"  \"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"  \"}",
+        "sha256": "59dd4974111b80c01a8823f24497c3fcf114f8aea321cd27aca46833ca4990b2"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"  \"}",
+        "sha256": "59dd4974111b80c01a8823f24497c3fcf114f8aea321cd27aca46833ca4990b2"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"  \"}",
+        "sha256": "59dd4974111b80c01a8823f24497c3fcf114f8aea321cd27aca46833ca4990b2"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c045",
+      "input": "{\"v\":\"\\u007f\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"\"}",
+        "sha256": "92ea033d59ffd80063dc8bffb27f540f53bc8c8a33c3a5ad67651727b50bc47c"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"\"}",
+        "sha256": "92ea033d59ffd80063dc8bffb27f540f53bc8c8a33c3a5ad67651727b50bc47c"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"\"}",
+        "sha256": "92ea033d59ffd80063dc8bffb27f540f53bc8c8a33c3a5ad67651727b50bc47c"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c046",
+      "input": "{\"v\":\"\\u0000\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"\\u0000\"}",
+        "sha256": "15fd62e4024ca21407e734e0dda8dc27ca65b3daabf75481bb37921704390e36"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"\\u0000\"}",
+        "sha256": "15fd62e4024ca21407e734e0dda8dc27ca65b3daabf75481bb37921704390e36"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"\\u0000\"}",
+        "sha256": "15fd62e4024ca21407e734e0dda8dc27ca65b3daabf75481bb37921704390e36"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c047",
+      "input": "{\"v\":\"\\u001f\\u0001\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"\\u001f\\u0001\"}",
+        "sha256": "dc93ec71f178d743ef0bff6c9fb3f044ce87441f3df013db50260cb9eb663aa5"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"\\u001f\\u0001\"}",
+        "sha256": "dc93ec71f178d743ef0bff6c9fb3f044ce87441f3df013db50260cb9eb663aa5"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"\\u001f\\u0001\"}",
+        "sha256": "dc93ec71f178d743ef0bff6c9fb3f044ce87441f3df013db50260cb9eb663aa5"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c048",
+      "input": "{\"v\":\"\\b\\f\\n\\r\\t\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"\\b\\f\\n\\r\\t\"}",
+        "sha256": "e23237110ce886c0df82df6bf12cbe9ea8c4199ec6b6c3d249a684fd8a876137"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"\\b\\f\\n\\r\\t\"}",
+        "sha256": "e23237110ce886c0df82df6bf12cbe9ea8c4199ec6b6c3d249a684fd8a876137"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"\\b\\f\\n\\r\\t\"}",
+        "sha256": "e23237110ce886c0df82df6bf12cbe9ea8c4199ec6b6c3d249a684fd8a876137"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c049",
+      "input": "{\"v\":\"\\\"\\\\\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"\\\"\\\\\"}",
+        "sha256": "238928aba84722cf136fab65d1d979114cffec3541a361dd0870664b5a364d21"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"\\\"\\\\\"}",
+        "sha256": "238928aba84722cf136fab65d1d979114cffec3541a361dd0870664b5a364d21"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"\\\"\\\\\"}",
+        "sha256": "238928aba84722cf136fab65d1d979114cffec3541a361dd0870664b5a364d21"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c050",
+      "input": "{\"v\":\"<>&'\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"<>&'\"}",
+        "sha256": "3f3e308c5aaca1063b32e03dc0fa8070f7f678ce3f1fee86191a0837bf573ba5"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"<>&'\"}",
+        "sha256": "3f3e308c5aaca1063b32e03dc0fa8070f7f678ce3f1fee86191a0837bf573ba5"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"<>&'\"}",
+        "sha256": "3f3e308c5aaca1063b32e03dc0fa8070f7f678ce3f1fee86191a0837bf573ba5"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c051",
+      "input": "{\"v\":\"﻿x\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"x\"}",
+        "sha256": "ead8b0e4e25c233a81aaac4223ee52cabcd6a21873abc5aaf5fe9886bdb132cf"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"﻿x\"}",
+        "sha256": "90903869584fa499371cd6501f1294b657eb56945b6f23dfb011001f120d9985"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"﻿x\"}",
+        "sha256": "90903869584fa499371cd6501f1294b657eb56945b6f23dfb011001f120d9985"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c052",
+      "input": "{\"v\":\"x﻿\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"x﻿\"}",
+        "sha256": "3729307f7b462c70038b693f0360fed40d4881f98d37647fab52ccdc970051fd"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"x﻿\"}",
+        "sha256": "3729307f7b462c70038b693f0360fed40d4881f98d37647fab52ccdc970051fd"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"x﻿\"}",
+        "sha256": "3729307f7b462c70038b693f0360fed40d4881f98d37647fab52ccdc970051fd"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c053",
+      "input": "{\"v\":[\"﻿x\",{\"k\":\"﻿y\"}]}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":[\"x\",{\"k\":\"y\"}]}",
+        "sha256": "bfcbbdd0dbcf997a14f55197eccd2c404d638aca4a1466eda74b893bc0bff96c"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":[\"﻿x\",{\"k\":\"﻿y\"}]}",
+        "sha256": "99938a3b1d3c828447e7fc077d2a66191b0f58f659e9c1d3d196ee0bd9e45090"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":[\"﻿x\",{\"k\":\"﻿y\"}]}",
+        "sha256": "99938a3b1d3c828447e7fc077d2a66191b0f58f659e9c1d3d196ee0bd9e45090"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c054",
+      "input": "{\"﻿k\":1}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"k\":1}",
+        "sha256": "a0da1fce57d0e4f9f0ae4e4cbe040d34dcc046255c6c8d18e97f55aaed0655f0"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"﻿k\":1}",
+        "sha256": "e90bfce09c72c789a6721af498c76b040cee1e6c1cd690c6689b652e4a812144"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"﻿k\":1}",
+        "sha256": "e90bfce09c72c789a6721af498c76b040cee1e6c1cd690c6689b652e4a812144"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c055",
+      "input": "{\"v\":\"\\ud800\"}",
+      "foundation": {
+        "ok": false,
+        "error": "The data couldn’t be read because it isn’t in the correct format."
+      },
+      "serde": {
+        "ok": false,
+        "error": "unexpected end of hex escape at line 1 column 13"
+      },
+      "rfc8785": {
+        "ok": false,
+        "error": "malformed_json"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c056",
+      "input": "{\"v\":\"￾￿\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"￾￿\"}",
+        "sha256": "972f5755f2e335cb7518092cabecebcb1a30951b8dd4ff7c5f570be89afa1bcf"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"￾￿\"}",
+        "sha256": "972f5755f2e335cb7518092cabecebcb1a30951b8dd4ff7c5f570be89afa1bcf"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"￾￿\"}",
+        "sha256": "972f5755f2e335cb7518092cabecebcb1a30951b8dd4ff7c5f570be89afa1bcf"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c057",
+      "input": "{\"v\":\" \"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\" \"}",
+        "sha256": "1c618eba18232053985384a0c948c9a6910478e3c386968d5853a43dee21f1bb"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\" \"}",
+        "sha256": "1c618eba18232053985384a0c948c9a6910478e3c386968d5853a43dee21f1bb"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\" \"}",
+        "sha256": "1c618eba18232053985384a0c948c9a6910478e3c386968d5853a43dee21f1bb"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c058",
+      "input": "{\"b\":1,\"a\":2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a\":2,\"b\":1}",
+        "sha256": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"a\":2,\"b\":1}",
+        "sha256": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"a\":2,\"b\":1}",
+        "sha256": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c059",
+      "input": "{\"B\":1,\"a\":2,\"A\":3,\"b\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a\":2,\"A\":3,\"b\":4,\"B\":1}",
+        "sha256": "6aa302164feea43a9eafc4ccde9796009c228eb9c10d37cdb4e4e6582afdfece"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"A\":3,\"B\":1,\"a\":2,\"b\":4}",
+        "sha256": "d93ddd0d3af6dc0387cfa71776636d01446a270a9362210a9621d5b6a04c9d02"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"A\":3,\"B\":1,\"a\":2,\"b\":4}",
+        "sha256": "d93ddd0d3af6dc0387cfa71776636d01446a270a9362210a9621d5b6a04c9d02"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c060",
+      "input": "{\"_\":1,\"a\":2,\"Z\":3,\"z\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"_\":1,\"a\":2,\"z\":4,\"Z\":3}",
+        "sha256": "6de028914918ac7acec5804a33ff04fa2ddfe16b1abd82ef5b82facc2828867b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"Z\":3,\"_\":1,\"a\":2,\"z\":4}",
+        "sha256": "9e3926394b23c7bdbf0cd6a8041216412208568c9857d4613e7c7e7e20aeb209"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"Z\":3,\"_\":1,\"a\":2,\"z\":4}",
+        "sha256": "9e3926394b23c7bdbf0cd6a8041216412208568c9857d4613e7c7e7e20aeb209"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c061",
+      "input": "{\"a10\":1,\"a9\":2,\"a1\":3,\"a2\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a1\":3,\"a2\":4,\"a9\":2,\"a10\":1}",
+        "sha256": "7cfb3a21b3e85e6de7422aa8f4dd3dfcc31dcfc6bcdbfb562ee89863f515eb07"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"a1\":3,\"a10\":1,\"a2\":4,\"a9\":2}",
+        "sha256": "b5097fbd14064f7e54f439436c6aa5a86ab6ca5f267fd60d1194cd6d9a0a0f87"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"a1\":3,\"a10\":1,\"a2\":4,\"a9\":2}",
+        "sha256": "b5097fbd14064f7e54f439436c6aa5a86ab6ca5f267fd60d1194cd6d9a0a0f87"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c062",
+      "input": "{\"aB\":1,\"aa\":2,\"a_b\":3,\"ab\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a_b\":3,\"aa\":2,\"ab\":4,\"aB\":1}",
+        "sha256": "e74f2986affff18818cb21993183fcf90baa81bd668d5fa6632bc9a98dafb030"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"aB\":1,\"a_b\":3,\"aa\":2,\"ab\":4}",
+        "sha256": "dc03da14bb9495bede1063e5de43374da5b5fd77f1a710576cf3d18ef19c7324"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"aB\":1,\"a_b\":3,\"aa\":2,\"ab\":4}",
+        "sha256": "dc03da14bb9495bede1063e5de43374da5b5fd77f1a710576cf3d18ef19c7324"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c063",
+      "input": "{\"é\":1,\"z\":2,\"e\":3,\"f\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"e\":3,\"é\":1,\"f\":4,\"z\":2}",
+        "sha256": "a181ba179d235888bf952aece03ffcab61a13947b26296f715cf125ec0534497"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"e\":3,\"f\":4,\"z\":2,\"é\":1}",
+        "sha256": "c883473d4c5ff3369dc4ba30d4271383281dc34b7f24139b7239fcfcf01c3dbb"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"e\":3,\"f\":4,\"z\":2,\"é\":1}",
+        "sha256": "c883473d4c5ff3369dc4ba30d4271383281dc34b7f24139b7239fcfcf01c3dbb"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c064",
+      "input": "{\"😀\":1,\"￿\":2,\"\":3,\"z\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"😀\":1,\"z\":4,\"\":3,\"￿\":2}",
+        "sha256": "672385a8903e501d1f6b8a4de8a0c39c24d78f6c482fc96cefe402e281667d0c"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"z\":4,\"\":3,\"￿\":2,\"😀\":1}",
+        "sha256": "2c01315df83c809e2388cb2eb1ce2340bcb0df56f5e4b042d5edd92a7a7768d8"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"z\":4,\"😀\":1,\"\":3,\"￿\":2}",
+        "sha256": "48e9cb809d82a737bb48df6448203046276a8cd3d7bb5ef433eef379ff70603d"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c065",
+      "input": "{\"a\":1,\"a\":2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a\":1}",
+        "sha256": "015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"a\":2}",
+        "sha256": "7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c"
+      },
+      "rfc8785": {
+        "ok": false,
+        "error": "duplicate_key"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c066",
+      "input": "{\"\":1,\"a\":{}}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"\":1,\"a\":{}}",
+        "sha256": "735a5c7e322307223375280603069b95a2433bc989cd7553d99f375e2f463bca"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"\":1,\"a\":{}}",
+        "sha256": "735a5c7e322307223375280603069b95a2433bc989cd7553d99f375e2f463bca"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"\":1,\"a\":{}}",
+        "sha256": "735a5c7e322307223375280603069b95a2433bc989cd7553d99f375e2f463bca"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c067",
+      "input": "{\"v\":[],\"w\":{},\"x\":[[]]}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":[],\"w\":{},\"x\":[[]]}",
+        "sha256": "bd624daed081acd33b45ddfc60e87e05fc8b4998a4c5783ab0e92860e1b31144"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":[],\"w\":{},\"x\":[[]]}",
+        "sha256": "bd624daed081acd33b45ddfc60e87e05fc8b4998a4c5783ab0e92860e1b31144"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":[],\"w\":{},\"x\":[[]]}",
+        "sha256": "bd624daed081acd33b45ddfc60e87e05fc8b4998a4c5783ab0e92860e1b31144"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c068",
+      "input": "{\"v\":[1,\"2\",3.5,null,{\"b\":1,\"a\":2}]}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":[1,\"2\",3.5,null,{\"a\":2,\"b\":1}]}",
+        "sha256": "919929e8b98661372842ada3c93679296ff34aa9c222099406ad64b219b631fc"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":[1,\"2\",3.5,null,{\"a\":2,\"b\":1}]}",
+        "sha256": "919929e8b98661372842ada3c93679296ff34aa9c222099406ad64b219b631fc"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":[1,\"2\",3.5,null,{\"a\":2,\"b\":1}]}",
+        "sha256": "919929e8b98661372842ada3c93679296ff34aa9c222099406ad64b219b631fc"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c069",
+      "input": "{ \"v\" : 1 , \"w\" : [ 1 , 2 ] }",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1,\"w\":[1,2]}",
+        "sha256": "8b2220a542ea3afecb29db910706087c474e70e8f46b8f5b2b046f0be1f1938b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1,\"w\":[1,2]}",
+        "sha256": "8b2220a542ea3afecb29db910706087c474e70e8f46b8f5b2b046f0be1f1938b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1,\"w\":[1,2]}",
+        "sha256": "8b2220a542ea3afecb29db910706087c474e70e8f46b8f5b2b046f0be1f1938b"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c070",
+      "input": "{\"schemaVersion\":1,\"id\":\"x\",\"sequence\":0,\"previousHash\":\"0\",\"payloadHash\":\"0\",\"t\":0,\"type\":\"checkpoint\",\"label\":\"ok\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"id\":\"x\",\"label\":\"ok\",\"payloadHash\":\"0\",\"previousHash\":\"0\",\"schemaVersion\":1,\"sequence\":0,\"t\":0,\"type\":\"checkpoint\"}",
+        "sha256": "253c45d9092b73e34f120a2932199e20fb3bc8f76df2c79b492e0a73eec74d5b"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"id\":\"x\",\"label\":\"ok\",\"payloadHash\":\"0\",\"previousHash\":\"0\",\"schemaVersion\":1,\"sequence\":0,\"t\":0,\"type\":\"checkpoint\"}",
+        "sha256": "253c45d9092b73e34f120a2932199e20fb3bc8f76df2c79b492e0a73eec74d5b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"id\":\"x\",\"label\":\"ok\",\"payloadHash\":\"0\",\"previousHash\":\"0\",\"schemaVersion\":1,\"sequence\":0,\"t\":0,\"type\":\"checkpoint\"}",
+        "sha256": "253c45d9092b73e34f120a2932199e20fb3bc8f76df2c79b492e0a73eec74d5b"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c071",
+      "input": "{\"v\":\"áçãõ ü ñ 中文 עברית\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"áçãõ ü ñ 中文 עברית\"}",
+        "sha256": "1c6fb8f4b3d9f17354231acba44ce1102c89ecfa69dbc8ded46a62677ab054d1"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"áçãõ ü ñ 中文 עברית\"}",
+        "sha256": "1c6fb8f4b3d9f17354231acba44ce1102c89ecfa69dbc8ded46a62677ab054d1"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"áçãõ ü ñ 中文 עברית\"}",
+        "sha256": "1c6fb8f4b3d9f17354231acba44ce1102c89ecfa69dbc8ded46a62677ab054d1"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c072",
+      "input": "{\"v\":\"ﬁ\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"ﬁ\"}",
+        "sha256": "b03b3ad6d33d40a4d508261e6c815ddfdf96bef8f8f2de6995c6ee99465b81e1"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"ﬁ\"}",
+        "sha256": "b03b3ad6d33d40a4d508261e6c815ddfdf96bef8f8f2de6995c6ee99465b81e1"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"ﬁ\"}",
+        "sha256": "b03b3ad6d33d40a4d508261e6c815ddfdf96bef8f8f2de6995c6ee99465b81e1"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c073",
+      "input": "{\"v\":\"Å\",\"w\":\"Å\"}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":\"Å\",\"w\":\"Å\"}",
+        "sha256": "7447a10cf4c5c6147c9127c900b7322176dc2880a8e36fce4d9bca57ec80f4e5"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":\"Å\",\"w\":\"Å\"}",
+        "sha256": "7447a10cf4c5c6147c9127c900b7322176dc2880a8e36fce4d9bca57ec80f4e5"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":\"Å\",\"w\":\"Å\"}",
+        "sha256": "7447a10cf4c5c6147c9127c900b7322176dc2880a8e36fce4d9bca57ec80f4e5"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c074",
+      "input": "{\"é\":1,\"é\":2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"é\":2}",
+        "sha256": "e1c5628ab31bfafe4411107938407feb5fb230723a26f8cd82d69ce106014b5a"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"é\":2,\"é\":1}",
+        "sha256": "a7962fb10dc1255be368ece9c22b2256605921dc6d0a8c9409d3ee406bcb86e5"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"é\":2,\"é\":1}",
+        "sha256": "a7962fb10dc1255be368ece9c22b2256605921dc6d0a8c9409d3ee406bcb86e5"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c075",
+      "input": "{\"i\":1,\"I\":2,\"ı\":3,\"İ\":4,\"j\":5}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"i\":1,\"I\":2,\"İ\":4,\"ı\":3,\"j\":5}",
+        "sha256": "98f9613112bdb39812572c88f92532d5021c150c32d1100e4d9e398e59e21cb3"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"I\":2,\"i\":1,\"j\":5,\"İ\":4,\"ı\":3}",
+        "sha256": "6a93b32a973ea0ae16ba7b3384f10820d8b61c9425d3952717b5a7fb668b9b2b"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"I\":2,\"i\":1,\"j\":5,\"İ\":4,\"ı\":3}",
+        "sha256": "6a93b32a973ea0ae16ba7b3384f10820d8b61c9425d3952717b5a7fb668b9b2b"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c076",
+      "input": "{\"ä\":1,\"a\":2,\"z\":3,\"b\":4}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a\":2,\"ä\":1,\"b\":4,\"z\":3}",
+        "sha256": "030d944083a2966feb4d72c2aae3384399885fed7e61d5b30cd2145a77b4e7d4"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"a\":2,\"b\":4,\"z\":3,\"ä\":1}",
+        "sha256": "5af9597dc6715e4f0b4f21fb83682485861e7fe86fe8e49de51c2b093f56d8e1"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"a\":2,\"b\":4,\"z\":3,\"ä\":1}",
+        "sha256": "5af9597dc6715e4f0b4f21fb83682485861e7fe86fe8e49de51c2b093f56d8e1"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c077",
+      "input": "{\"a-b\":1,\"ab\":2,\"a_b\":3,\"a.b\":4,\"a b\":5,\"aB\":6}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a b\":5,\"a_b\":3,\"a-b\":1,\"a.b\":4,\"ab\":2,\"aB\":6}",
+        "sha256": "ff22177f4cc52b7b9942e6720f6d9f23d699d3a2ce05268fd23c540b91642e41"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"a b\":5,\"a-b\":1,\"a.b\":4,\"aB\":6,\"a_b\":3,\"ab\":2}",
+        "sha256": "aa64f6c8a6d8e67419d96f51a299f1206b1770ff57053aee62b53e6e6612d629"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"a b\":5,\"a-b\":1,\"a.b\":4,\"aB\":6,\"a_b\":3,\"ab\":2}",
+        "sha256": "aa64f6c8a6d8e67419d96f51a299f1206b1770ff57053aee62b53e6e6612d629"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c078",
+      "input": "{\"x1\":1,\"x2\":2,\"y1\":3,\"y2\":4,\"x10\":5}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"x1\":1,\"x2\":2,\"x10\":5,\"y1\":3,\"y2\":4}",
+        "sha256": "a7bc2d2c450d5091fb23fd32b53854c0c2184b7a8de8536e2b86380590b74133"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"x1\":1,\"x10\":5,\"x2\":2,\"y1\":3,\"y2\":4}",
+        "sha256": "a04cf98b0948e7c5617a36bb58a04b369a4f478196f08f0818bd56d855a965d4"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"x1\":1,\"x10\":5,\"x2\":2,\"y1\":3,\"y2\":4}",
+        "sha256": "a04cf98b0948e7c5617a36bb58a04b369a4f478196f08f0818bd56d855a965d4"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c079",
+      "input": "{\"session_id\":1,\"sessionID\":2,\"sessionid\":3}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"session_id\":1,\"sessionid\":3,\"sessionID\":2}",
+        "sha256": "e5f03191e5ede3ecf1548adbb82675fea3347582d12b5f4cc42ffeb886485b4c"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"sessionID\":2,\"session_id\":1,\"sessionid\":3}",
+        "sha256": "fb1c6e3aeb44e0e50a4a9f36268cd35f4804f43c8ecdd4c24df25c788d995f1a"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"sessionID\":2,\"session_id\":1,\"sessionid\":3}",
+        "sha256": "fb1c6e3aeb44e0e50a4a9f36268cd35f4804f43c8ecdd4c24df25c788d995f1a"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c080",
+      "input": "{\"a0\":1,\"a_\":2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"a_\":2,\"a0\":1}",
+        "sha256": "ea91d63274cb97e9fa6cc840fa4d6a5b469c4fc1d3a3fe8960ce0ebf0ebd18fc"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"a0\":1,\"a_\":2}",
+        "sha256": "fe029ff646a7fcec236c64925ea979f682e4138635533625ffe0fdb278fa12dc"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"a0\":1,\"a_\":2}",
+        "sha256": "fe029ff646a7fcec236c64925ea979f682e4138635533625ffe0fdb278fa12dc"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c081",
+      "input": "{\"v\":0.002730784828776734}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.002730784828776734}",
+        "sha256": "8969357896d074fa4e3d8dc935955077bc505db786da9748158e9348e30670cd"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.002730784828776734}",
+        "sha256": "8969357896d074fa4e3d8dc935955077bc505db786da9748158e9348e30670cd"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.002730784828776734}",
+        "sha256": "8969357896d074fa4e3d8dc935955077bc505db786da9748158e9348e30670cd"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c082",
+      "input": "{\"v\":0.00273078482877673}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.00273078482877673}",
+        "sha256": "3060cbda0662c271f8b0672ffd4304724d542e52e9403813d531e8f98b488177"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.00273078482877673}",
+        "sha256": "3060cbda0662c271f8b0672ffd4304724d542e52e9403813d531e8f98b488177"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.00273078482877673}",
+        "sha256": "3060cbda0662c271f8b0672ffd4304724d542e52e9403813d531e8f98b488177"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c083",
+      "input": "{\"v\":0.12345678901234567}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.12345678901234566}",
+        "sha256": "4ea887e8d60900676cab1443d2b5acca727d21a2d3c4fb72c3afe0c9c335049d"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.12345678901234568}",
+        "sha256": "f0c4fc26c2ca5901827865b7910399861dc7540fa027d187d1eae58bcc6c5d69"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.12345678901234566}",
+        "sha256": "4ea887e8d60900676cab1443d2b5acca727d21a2d3c4fb72c3afe0c9c335049d"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c084",
+      "input": "{\"v\":0.123456789012345678}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.123456789012345678}",
+        "sha256": "776bbe8cb93ee74d31b27e72c824df5650cf09e01b159cfc61042d23a4b9e496"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.12345678901234568}",
+        "sha256": "f0c4fc26c2ca5901827865b7910399861dc7540fa027d187d1eae58bcc6c5d69"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.12345678901234568}",
+        "sha256": "f0c4fc26c2ca5901827865b7910399861dc7540fa027d187d1eae58bcc6c5d69"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c085",
+      "input": "{\"v\":1.0000000000000000}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1}",
+        "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.0}",
+        "sha256": "f3c8be97307d38261061fa08e74365e54a239cddb1d189f3bea18022adbe2f35"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1}",
+        "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c086",
+      "input": "{\"v\":1.00000000000000000}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1}",
+        "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.0}",
+        "sha256": "f3c8be97307d38261061fa08e74365e54a239cddb1d189f3bea18022adbe2f35"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1}",
+        "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c087",
+      "input": "{\"v\":10.1234567890123456}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":10.1234567890123456}",
+        "sha256": "d105d177d0bcc643b7370b5af91aaf941092fff01a21624b2ea7476160e6811f"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":10.123456789012346}",
+        "sha256": "cfeef5df1b1608a17519a875b9f44a9acc68f236aded5c77bb07de545e04a083"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":10.123456789012346}",
+        "sha256": "cfeef5df1b1608a17519a875b9f44a9acc68f236aded5c77bb07de545e04a083"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c088",
+      "input": "{\"v\":0.0027}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0.0027000000000000001}",
+        "sha256": "d67a215144e557a07949b0c6608a6c59154b2e6c7f3a8881806d02bb7263fac2"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.0027}",
+        "sha256": "ecf973aa7aca882992a0e19266688fa65d2bc87c3a5abdd8d17c6c09a5d7cc6f"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0.0027}",
+        "sha256": "ecf973aa7aca882992a0e19266688fa65d2bc87c3a5abdd8d17c6c09a5d7cc6f"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c089",
+      "input": "{\"v\":881.2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":881.20000000000005}",
+        "sha256": "40d34648d9ae60926ef3251e11d6a71ecba4aacd57684a756c03a0f872f8e098"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":881.2}",
+        "sha256": "1da1ebd9c9708fb6a9401ccdf4e6512cddc00f0e8d463a9db93b9097ea8cfecb"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":881.2}",
+        "sha256": "1da1ebd9c9708fb6a9401ccdf4e6512cddc00f0e8d463a9db93b9097ea8cfecb"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c090",
+      "input": "{\"v\":601.6666666666666}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":601.66666666666663}",
+        "sha256": "31ac8350ef8ded5c6ad5306e1d9b5d55c963387c98565cb563ae1975b4e9ca1a"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":601.6666666666666}",
+        "sha256": "e5e38d1ca3b8ca54d756e6e85c916129182745ba6afde6e21b18c49f2b9fd1ee"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":601.6666666666666}",
+        "sha256": "e5e38d1ca3b8ca54d756e6e85c916129182745ba6afde6e21b18c49f2b9fd1ee"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c091",
+      "input": "{\"v\":601.66666666666663}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":601.66666666666663}",
+        "sha256": "31ac8350ef8ded5c6ad5306e1d9b5d55c963387c98565cb563ae1975b4e9ca1a"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":601.6666666666666}",
+        "sha256": "e5e38d1ca3b8ca54d756e6e85c916129182745ba6afde6e21b18c49f2b9fd1ee"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":601.6666666666666}",
+        "sha256": "e5e38d1ca3b8ca54d756e6e85c916129182745ba6afde6e21b18c49f2b9fd1ee"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c092",
+      "input": "{\"v\":3842.9893842989004}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":3842.9893842989004}",
+        "sha256": "6e663692b5abb55c05c4efdcd4167a2f17442b24e3c73113f75ccbf67235b01a"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":3842.989384298901}",
+        "sha256": "82cf041bf7303558e720602cd38744c0bf231ca535737bec380995174b0e7082"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":3842.9893842989004}",
+        "sha256": "6e663692b5abb55c05c4efdcd4167a2f17442b24e3c73113f75ccbf67235b01a"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c093",
+      "input": "{\"v\":1e400}",
+      "foundation": {
+        "ok": false,
+        "error": "The data couldn’t be read because it isn’t in the correct format."
+      },
+      "serde": {
+        "ok": false,
+        "error": "number out of range at line 1 column 10"
+      },
+      "rfc8785": {
+        "ok": false,
+        "error": "non_finite_number"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c094",
+      "input": "{\"v\":1.5e-400}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":0.0}",
+        "sha256": "00cf0771ebfa14f2e5e9387f1f2d1fdf8fbfcc042830ae95519088ef8c2a8946"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":0}",
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    },
+    {
+      "id": "c095",
+      "input": "{\"v\":99999999999999999999999999999999999999}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":99999999999999999999999999999999999999}",
+        "sha256": "0d12b00ef86e7dab6b9baeb2f27b3412efa6ba6c93cc2bcdf1ccea2b9d5320ee"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e+38}",
+        "sha256": "098ed494a8c8a97a7dc7a7611b4ddd1b8bdc361a40cf1b494579221d91468aa7"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1e+38}",
+        "sha256": "098ed494a8c8a97a7dc7a7611b4ddd1b8bdc361a40cf1b494579221d91468aa7"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c096",
+      "input": "{\"v\":999999999999999999999999999999999999999}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":999999999999999999999999999999999999990}",
+        "sha256": "25e99197caef925707af899e2c517b7bc17fe299b447cd122317b8949ffc8047"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e+39}",
+        "sha256": "1d01c18e5f8604125eebe16773512a887fe5dc3ad4a9fb328b4cc9b2ebc2f9d6"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1e+39}",
+        "sha256": "1d01c18e5f8604125eebe16773512a887fe5dc3ad4a9fb328b4cc9b2ebc2f9d6"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": false,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c097",
+      "input": "{\"v\":12345678901234567e10}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1.2345678901234568e+26}",
+        "sha256": "44c007801fa5fcf49799930c3fe46216bc9219247aa869456b8570591a39bd69"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1.2345678901234568e+26}",
+        "sha256": "44c007801fa5fcf49799930c3fe46216bc9219247aa869456b8570591a39bd69"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1.2345678901234568e+26}",
+        "sha256": "44c007801fa5fcf49799930c3fe46216bc9219247aa869456b8570591a39bd69"
+      },
+      "agree": {
+        "foundation_serde": true,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": true
+      }
+    },
+    {
+      "id": "c098",
+      "input": "{\"v\":100000000000000000000e-2}",
+      "foundation": {
+        "ok": true,
+        "output": "{\"v\":1000000000000000000}",
+        "sha256": "dcf1d26209e1544b02d28c9d872765ff417272f38594f2f210840ae73d3c9943"
+      },
+      "serde": {
+        "ok": true,
+        "output": "{\"v\":1e+18}",
+        "sha256": "8cb65dfbc336b65600e7232655a3b7d5709cfabef81811e9f701cdf3fe6d8a9c"
+      },
+      "rfc8785": {
+        "ok": true,
+        "output": "{\"v\":1000000000000000000}",
+        "sha256": "dcf1d26209e1544b02d28c9d872765ff417272f38594f2f210840ae73d3c9943"
+      },
+      "agree": {
+        "foundation_serde": false,
+        "foundation_rfc8785": true,
+        "serde_rfc8785": false
+      }
+    }
+  ]
+}
