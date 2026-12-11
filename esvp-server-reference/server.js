@@ -204,8 +204,13 @@ async function routeRequest(req, res, manager, config) {
       return sendJson(res, 400, { error: "transcript vazio" }, config, req);
     }
     if (path === "/verify/transcript") {
+      // A verified transcript is a complete session: started, terminated, and of the session
+      // and verdict the caller names (when it names them). Every gap fails.
       const verification = manager.verifyTranscriptUpload(upload.bytes, {
-        expecting: upload.sessionId || upload.status ? { sessionId: upload.sessionId, status: upload.status } : undefined,
+        expecting: {
+          ...(upload.sessionId !== undefined ? { sessionId: upload.sessionId } : {}),
+          ...(upload.status !== undefined ? { status: upload.status } : {}),
+        },
       });
       return sendJson(res, verification.ok ? 200 : 422, verification, config, req);
     }

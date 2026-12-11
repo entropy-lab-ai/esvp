@@ -8,10 +8,19 @@
 // answers with that action. A new request therefore means Kelvin has executed the previous
 // action and waited for the screen to settle.
 //
-// It listens on 127.0.0.1 only (Kelvin refuses cleartext endpoints elsewhere) and sends no
-// key; nothing sensitive crosses it.
+// It listens on 127.0.0.1 only (Kelvin refuses cleartext endpoints elsewhere). Any local
+// process can reach a loopback port, so every request must carry
+// `Authorization: Bearer <token>`, a random per-session token. The executor hands it to
+// Kelvin through the environment variable BRIDGE_KEY_ENV (`--decision-key-env`), never on
+// the command line (other users can read argv) and never in the transcript (Kelvin does not
+// record keys). A request without the token is refused with 401 before it is read, so it
+// can neither supersede Kelvin's pending request nor plant a frame.
 
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import http from "node:http";
+
+/** Environment variable through which Kelvin receives the bridge token. */
+export const BRIDGE_KEY_ENV = "ESVP_KELVIN_DECISION_KEY";
 
 const MAX_REQUEST_BYTES = 64 * 1024 * 1024;
 
@@ -44,6 +53,7 @@ export function frameFromRequest(body) {
 
 export class DecisionBridge {
   constructor() {
+    this.token = randomBytes(32).toString("base64url");
     this.server = null;
     this.port = null;
     this.pending = null;
@@ -73,7 +83,20 @@ export class DecisionBridge {
     return this.endpoint;
   }
 
+  /** True when the request carries this bridge's bearer token. */
+  authorized(req) {
+    const header = String(req.headers.authorization || "");
+    const expected = Buffer.from(`Bearer ${this.token}`, "utf8");
+    const given = Buffer.from(header, "utf8");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  }
+
   handle(req, res) {
+    if (!this.authorized(req)) {
+      this.unauthorized = (this.unauthorized || 0) + 1;
+      req.resume();
+      return this.send(res, 401, { error: { message: "unauthorized" } });
+    }
     const path = (req.url || "").split("?")[0];
     if (req.method === "GET" && path.endsWith("/models")) {
       return this.send(res, 200, { object: "list", data: [{ id: "esvp-bridge", object: "model" }] });

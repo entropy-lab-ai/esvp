@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
@@ -193,4 +193,199 @@ test("POST /verify/capsule verifies an uploaded Kelvin package without storing i
   assert.equal(bad.body.error.code, "artifact_mismatch");
   const escape = await api("POST", "/verify/capsule", { files: { "../x": "AA==" } });
   assert.equal(escape.status, 400);
+});
+
+// ---------------------------------------------------------------------------
+// GET /sessions/:id/verification checks the transcript against the anchor the server kept.
+
+async function finishedFakeSession(id) {
+  await api("POST", "/sessions", { executor: "fake", sessionId: id });
+  const run = await api("POST", `/sessions/${id}/actions`, {
+    actions: [
+      { name: "launch", args: { appId: "com.entropy.demo" } },
+      { name: "tap", args: { selector: "#search_input" } },
+      { name: "type", args: { text: "real" } },
+      { name: "screenshot" },
+    ],
+    finish: true,
+  });
+  assert.equal(run.status, 200, JSON.stringify(run.body));
+  const path = join(rootDir, "runs", id, "transcript.jsonl");
+  const ok = await api("GET", `/sessions/${id}/verification`);
+  assert.equal(ok.body.ok, true, JSON.stringify(ok.body));
+  assert.equal(ok.body.anchor.ok, true);
+  return path;
+}
+
+const relink = (lines) => {
+  let previous = v1.GENESIS_HASH;
+  lines.forEach((line, i) => {
+    line.sequence = i;
+    line.previousHash = previous;
+    previous = line.payloadHash;
+  });
+  return `${lines.map((l) => v1.canonicalize(l)).join("\n")}\n`;
+};
+
+test("verification: a payload rewritten and re-hashed with the same ids is caught by the anchor", async () => {
+  const path = await finishedFakeSession("anchor-rewrite");
+  const { events, ids } = v1.decodeTranscript(readFileSync(path, "utf8"));
+  events.find((e) => e.type === "action" && e.name === "type").args.text = "FORGED";
+  writeFileSync(path, v1.encodeTranscriptV1(events, (_e, i) => ids[i]).text);
+  const v = await api("GET", "/sessions/anchor-rewrite/verification");
+  assert.equal(v.status, 200);
+  assert.equal(v.body.ok, false);
+  // The re-hashed chain is internally valid and its head (the last payloadHash) unchanged:
+  // only the digest the server kept of the bytes it wrote tells the forgery apart.
+  assert.equal(v.body.transcript.chain.verified, true);
+  assert.deepEqual(v.body.anchor.errors.map((e) => e.code), ["transcript_digest_mismatch"]);
+});
+
+test("verification: a deleted or reordered line is caught although no payloadHash changed", async () => {
+  const path = await finishedFakeSession("anchor-delete");
+  const lines = readFileSync(path, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+  lines.splice(lines.findIndex((l) => l.type === "action" && l.name === "tap"), 1);
+  writeFileSync(path, relink(lines));
+  const deleted = await api("GET", "/sessions/anchor-delete/verification");
+  assert.equal(deleted.body.ok, false);
+  assert.equal(deleted.body.transcript.error.code, "event_count_mismatch");
+  assert.ok(deleted.body.anchor.errors.some((e) => e.code === "transcript_digest_mismatch"));
+
+  const path2 = await finishedFakeSession("anchor-reorder");
+  const lines2 = readFileSync(path2, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+  const tap = lines2.findIndex((l) => l.type === "action" && l.name === "tap");
+  const type = lines2.findIndex((l) => l.type === "action" && l.name === "type");
+  [lines2[tap], lines2[type]] = [lines2[type], lines2[tap]];
+  writeFileSync(path2, relink(lines2));
+  const reordered = await api("GET", "/sessions/anchor-reorder/verification");
+  assert.equal(reordered.body.transcript.chain.verified, true, "the chain alone cannot see a reorder (README 5.1)");
+  assert.equal(reordered.body.ok, false);
+  assert.deepEqual(reordered.body.anchor.errors.map((e) => e.code), ["transcript_digest_mismatch"]);
+});
+
+test("verification: a v1 session rewritten as v0 is a downgrade, also after a restart", async () => {
+  const path = await finishedFakeSession("anchor-downgrade");
+  const { events } = v1.decodeTranscript(readFileSync(path, "utf8"));
+  events.find((e) => e.type === "action" && e.name === "type").args.text = "FORGED";
+  writeFileSync(path, `${events.map((e) => JSON.stringify(e)).join("\n")}\n`);
+  const v = await api("GET", "/sessions/anchor-downgrade/verification");
+  assert.equal(v.body.transcript.version, "v0");
+  assert.equal(v.body.ok, false);
+  assert.ok(v.body.anchor.errors.some((e) => e.code === "version_mismatch"));
+
+  const second = await startServer({ host: "127.0.0.1", port: 0, rootDir, apiToken: TOKEN });
+  try {
+    assert.equal(second.manager.getSession("anchor-downgrade").transcript_version, "v1", "the version the server wrote, not the file's");
+    const after = await second.manager.verifySession("anchor-downgrade");
+    assert.equal(after.ok, false);
+    assert.ok(after.anchor.errors.some((e) => e.code === "version_mismatch"));
+  } finally {
+    await stopServer(second.server, second.manager);
+  }
+});
+
+test("verification: a truncated tail fails (anchor and completeness); a session without anchor is not ok", async () => {
+  const path = await finishedFakeSession("anchor-truncated");
+  const lines = readFileSync(path, "utf8").trimEnd().split("\n");
+  writeFileSync(path, `${lines.slice(0, -1).join("\n")}\n`);
+  const v = await api("GET", "/sessions/anchor-truncated/verification");
+  assert.equal(v.body.ok, false);
+  assert.equal(v.body.anchor.ok, false);
+
+  // A run written before anchors existed (session.json without "anchor"): reported, not ok.
+  await finishedFakeSession("anchor-missing");
+  const manifestPath = join(rootDir, "runs/anchor-missing/session.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  delete manifest.anchor;
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  const second = await startServer({ host: "127.0.0.1", port: 0, rootDir, apiToken: TOKEN });
+  try {
+    const r = await second.manager.verifySession("anchor-missing");
+    assert.equal(r.transcript.ok, true);
+    assert.equal(r.anchor.checked, false);
+    assert.equal(r.ok, false);
+    assert.deepEqual(r.anchor.errors.map((e) => e.code), ["anchor_missing"]);
+    // An intact session restored with its anchor verifies.
+    assert.equal((await second.manager.verifySession("anchor-reorder")).ok, false);
+    assert.equal((await second.manager.verifySession("sess-v1-a")).ok, true);
+  } finally {
+    await stopServer(second.server, second.manager);
+  }
+});
+
+test("verification: a running session verifies while unterminated; a finished one must be terminated", async () => {
+  await api("POST", "/sessions", { executor: "fake", sessionId: "anchor-running" });
+  await api("POST", "/sessions/anchor-running/actions", { actions: [{ name: "launch", args: { appId: "com.entropy.demo" } }] });
+  const running = await api("GET", "/sessions/anchor-running/verification");
+  assert.equal(running.body.status, "running");
+  assert.equal(running.body.ok, true, JSON.stringify(running.body));
+  assert.deepEqual(running.body.transcript.completeness.gaps.map((g) => g.gap), ["not_terminated"]);
+});
+
+test("POST /verify/transcript: another session, another verdict or an unterminated session is refused", async () => {
+  const sid = "mine";
+  const t = (finish) => v1.encodeTranscriptV1([
+    { t: 0, type: "session_started", session_id: "other-session", target: "android" },
+    { t: 1, type: "action", name: "tap", args: { x: 1, y: 2 } },
+    ...(finish ? [{ t: 2, type: "session_finished", status: "failed" }] : []),
+  ]).text;
+  const other = await api("POST", `/verify/transcript?session_id=${sid}&status=ok`, t(true));
+  assert.equal(other.status, 422);
+  assert.equal(other.body.ok, false);
+  assert.deepEqual(other.body.completeness.gaps.map((g) => g.gap), ["session_id_mismatch", "status_mismatch"]);
+  assert.equal(other.body.error.code, "incomplete_session");
+  const json = await api("POST", "/verify/transcript", { transcript: t(true), session_id: sid, status: "ok" });
+  assert.equal(json.status, 422);
+  const open = await api("POST", "/verify/transcript?status=ok", t(false));
+  assert.equal(open.status, 422);
+  assert.deepEqual(open.body.completeness.gaps.map((g) => g.gap), ["not_terminated"]);
+  const bare = await api("POST", "/verify/transcript", t(false));
+  assert.equal(bare.status, 422, "without expectations the session must still be complete");
+  const matching = await api("POST", "/verify/transcript?session_id=other-session&status=failed", t(true));
+  assert.equal(matching.status, 200, JSON.stringify(matching.body));
+  // v0 transcripts obey the same expectations.
+  const v0 = `${[
+    { t: 0, type: "session_started", session_id: "v0-session", target: "android" },
+    { t: 1, type: "session_finished", status: "ok" },
+  ].map((e) => JSON.stringify(e)).join("\n")}\n`;
+  assert.equal((await api("POST", "/verify/transcript?session_id=v0-session&status=ok", v0)).status, 200);
+  const v0other = await api("POST", "/verify/transcript?session_id=mine&status=failed", v0);
+  assert.equal(v0other.status, 422);
+  assert.deepEqual(v0other.body.completeness.gaps.map((g) => g.gap), ["session_id_mismatch", "status_mismatch"]);
+});
+
+test("verification: an attached capsule must be trusted and pass its profile, not just be intact", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "esvp-server-capsule-"));
+  const trusted = await startServer({ host: "127.0.0.1", port: 0, rootDir: dir, trustedKeyFiles: [join(vectors, "keys/test-seal-key.pub")] });
+  try {
+    const attach = async (name, vector) => {
+      const capsule = readFileSync(join(vectors, "packages", vector, "capsule.json"));
+      const text = v1.encodeTranscriptV1([
+        { t: 0, type: "session_started", session_id: name, target: "android" },
+        { t: 1, type: "artifact", kind: "kelvin_capsule", path: "pkg/capsule.json", sha256: v1.sha256Hex(capsule), bytes: capsule.length },
+        { t: 2, type: "session_finished", status: "ok" },
+      ]).text;
+      await trusted.manager.importTranscript(Buffer.from(text));
+      cpSync(join(vectors, "packages", vector), join(dir, "runs", name, "pkg"), { recursive: true });
+      return trusted.manager.verifySession(name);
+    };
+    const good = await attach("cap-good", "sealed-rust-serde");
+    assert.equal(good.ok, true, JSON.stringify(good.problems));
+    assert.equal(good.capsules[0].seal.trusted, true);
+
+    const foreign = await attach("cap-untrusted", "untrusted-key");
+    assert.equal(foreign.capsules[0].integrity, true);
+    assert.equal(foreign.capsules[0].seal.trusted, false);
+    assert.equal(foreign.ok, false);
+    assert.ok(foreign.problems.some((p) => /not trusted/.test(p)), JSON.stringify(foreign.problems));
+
+    const truncated = await attach("cap-truncated", "sealed-truncated-resealed");
+    assert.equal(truncated.capsules[0].integrity, true);
+    assert.equal(truncated.capsules[0].profile.ok, false);
+    assert.equal(truncated.ok, false);
+    assert.ok(truncated.problems.some((p) => /profile/.test(p)), JSON.stringify(truncated.problems));
+  } finally {
+    await stopServer(trusted.server, trusted.manager);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -26,7 +26,11 @@ test("every transcript vector: the runtime agrees with the normative expectation
     }
     assert.equal(r.version, "v1", c.name);
     if (c.expect.ok) {
-      assert.equal(r.ok, true, `${c.name}: ${JSON.stringify(r.error ?? r.schemaErrors)}`);
+      // expect.ok is chain integrity. With expectations stated, completeness is part of ok:
+      // an intact but incomplete session (truncated tail) verifies its chain and still fails.
+      assert.equal(r.chain.verified, true, `${c.name}: ${JSON.stringify(r.error ?? r.schemaErrors)}`);
+      assert.equal(r.ok, c.expect.sessionComplete, `${c.name}: ${JSON.stringify(r.error ?? r.schemaErrors)}`);
+      if (!c.expect.sessionComplete) assert.equal(r.error.code, "incomplete_session", c.name);
       assert.equal(r.mode, c.expect.mode, c.name);
       assert.equal(r.events, c.expect.events, c.name);
       assert.equal(r.chainHead, c.expect.chainHead, c.name);
@@ -229,4 +233,102 @@ test("schema-lite: the keywords the v1 schema uses", () => {
   assert.equal(validateSchema(s, { a: 1, extra: "no" }).length, 1); // additionalProperties
   assert.deepEqual(validateSchema(s, { a: 1, c: null, d: [1, "x"] }), []);
   assert.equal(validateSchema(s, { a: 1, c: "nope", d: ["x"] }).length, 3);
+});
+
+/**
+ * Copies a sealed package vector, lets `edit(lines, report)` change its transcript lines
+ * and report.json, recomputes the legacy payloadHash of the edited last line, the report
+ * anchors and every digest, and re-seals with the TEST key: a package `kelvin verify` would
+ * judge on its kelvin-cli profile alone.
+ */
+function resealed(vector, edit) {
+  const dir = join(mkdtempSync(join(tmpdir(), "esvp-reseal-")), "pkg");
+  cpSync(join(vectors, "packages", vector), dir, { recursive: true });
+  const lines = readFileSync(join(dir, "transcript.jsonl"), "utf8").trimEnd().split("\n");
+  const report = JSON.parse(readFileSync(join(dir, "report.json"), "utf8"));
+  edit(lines, report);
+  const head = v1.esvp.sha256Hex(v1.esvp.payloadBytes(lines.at(-1)).bytes);
+  lines[lines.length - 1] = lines.at(-1).replace(/"payloadHash":"[0-9a-f]{64}"/, `"payloadHash":"${head}"`);
+  const text = `${lines.join("\n")}\n`;
+  writeFileSync(join(dir, "transcript.jsonl"), text);
+  report.transcript_chain_head = head;
+  writeFileSync(join(dir, "report.json"), JSON.stringify(report, null, 2));
+  const manifest = JSON.parse(readFileSync(join(dir, "capsule.json"), "utf8"));
+  for (const a of manifest.artifacts) {
+    const b = readFileSync(join(dir, a.path));
+    a.sha256 = v1.sha256Hex(b);
+    a.bytes = b.length;
+  }
+  manifest.transcriptSHA256 = v1.sha256Hex(Buffer.from(text));
+  manifest.esvpChainHead = head;
+  const mb = Buffer.from(JSON.stringify(manifest, null, 2));
+  writeFileSync(join(dir, "capsule.json"), mb);
+  const k = load("keys/test-seal-key.json");
+  const der = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.from(k.seed_base64, "base64")]);
+  writeFileSync(join(dir, "capsule.sig"), JSON.stringify({ algorithm: "Ed25519", manifest_sha256: v1.sha256Hex(mb), public_key_base64: k.public_key_base64, signature_base64: sign(null, mb, createPrivateKey({ key: der, format: "der", type: "pkcs8" })).toString("base64"), signed_at: "2026-12-11T00:00:00Z" }));
+  return dir;
+}
+
+test("kelvin-cli profile: the terminal event's answer must equal the report's, as `kelvin verify` requires", () => {
+  const original = v1.verifyCapsuleDir(join(vectors, "packages/sealed-rust-serde"), { trustedKeys: [testKeyPub] });
+  assert.equal(original.ok, true);
+  const cases = [
+    // answer removed from the terminal event (agent_steps kept); the report still answers.
+    ["answer dropped", (lines) => {
+      lines[lines.length - 1] = lines.at(-1).replace(/"answer":"[^"]*",/, "");
+    }, /answer differs/],
+    // A different answer.
+    ["answer changed", (lines) => {
+      lines[lines.length - 1] = lines.at(-1).replace(/"answer":"[^"]*"/, '"answer":"forged"');
+    }, /answer differs/],
+    // Report verdict contradicting the terminal status.
+    ["verdict", (_lines, report) => {
+      report.passed = false;
+    }, /passed/],
+  ];
+  for (const [name, edit, error] of cases) {
+    const dir = resealed("sealed-rust-serde", edit);
+    try {
+      const r = v1.verifyCapsuleDir(dir, { trustedKeys: [testKeyPub] });
+      assert.equal(r.integrity, true, name);
+      assert.equal(r.profile.ok, false, name);
+      assert.ok(r.profile.errors.some((e) => error.test(e)), `${name}: ${JSON.stringify(r.profile.errors)}`);
+      assert.equal(r.ok, false, name);
+    } finally {
+      rmSync(resolve(dir, ".."), { recursive: true, force: true });
+    }
+  }
+  // Both sides without an answer (missing = null) still match.
+  const dir = resealed("sealed-rust-serde", (lines, report) => {
+    lines[lines.length - 1] = lines.at(-1).replace(/"answer":"[^"]*",/, "");
+    delete report.answer;
+  });
+  try {
+    const r = v1.verifyCapsuleDir(dir, { trustedKeys: [testKeyPub] });
+    assert.equal(r.ok, true, JSON.stringify(r.profile));
+  } finally {
+    rmSync(resolve(dir, ".."), { recursive: true, force: true });
+  }
+});
+
+test("verifyTranscriptBytes: stated expectations are part of ok, for v1 and v0", () => {
+  const v1text = readFileSync(join(vectors, "transcripts/valid-rfc8785/transcript.jsonl"));
+  const sid = v1.decodeTranscript(v1text.toString("utf8")).events[0].session_id;
+  assert.equal(v1.verifyTranscriptBytes(v1text, { expecting: { sessionId: sid, status: "ok" } }).ok, true);
+  const other = v1.verifyTranscriptBytes(v1text, { expecting: { sessionId: "someone-else", status: "failed" } });
+  assert.equal(other.ok, false);
+  assert.equal(other.error.code, "incomplete_session");
+  assert.deepEqual(other.completeness.gaps.map((g) => g.gap), ["session_id_mismatch", "status_mismatch"]);
+  // Without expectations only integrity is judged (unchanged).
+  assert.equal(v1.verifyTranscriptBytes(v1text).ok, true);
+  // allowUnterminated tolerates only not_terminated.
+  const truncated = readFileSync(join(vectors, "transcripts/valid-truncated-incomplete/transcript.jsonl"));
+  assert.equal(v1.verifyTranscriptBytes(truncated, { expecting: {} }).ok, false);
+  assert.equal(v1.verifyTranscriptBytes(truncated, { expecting: {}, allowUnterminated: true }).ok, true);
+  assert.equal(v1.verifyTranscriptBytes(truncated, { expecting: { sessionId: "x" }, allowUnterminated: true }).ok, false);
+  // --require-complete without expectations no longer fails a complete session.
+  assert.equal(v1.verifyTranscriptBytes(v1text, { requireComplete: true }).ok, true);
+  const v0 = Buffer.from('{"t":0,"type":"session_started","session_id":"v0-a","target":"android"}\n{"t":1,"type":"session_finished","status":"ok"}\n');
+  assert.equal(v1.verifyTranscriptBytes(v0, { expecting: { sessionId: "v0-a", status: "ok" } }).ok, true);
+  assert.equal(v1.verifyTranscriptBytes(v0, { expecting: { sessionId: "v0-b" } }).ok, false);
 });

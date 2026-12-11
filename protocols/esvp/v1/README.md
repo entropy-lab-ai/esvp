@@ -248,8 +248,11 @@ Verification, in order:
 kelvin-cli profile (packages written by `kelvin run`, which carry `report.json`):
 additionally `report.session_id` = `sessionID`, `report.passed` = (`status` = `ok`),
 `report.transcript_chain_head` and `report.transcript_event_count` equal the chain, the
-terminal event's `agent_steps`/`answer` equal the report's, the hash bindings of section
-6.3 hold, and the session is complete.
+terminal event's verdict equals `report.passed`, and when the terminal event carries
+`agent_steps` both its `agent_steps` and its `answer` equal the report's (a missing member
+counts as `null` on either side, so a terminal event without `answer` matches only a
+report whose `answer` is `null` or absent), the hash bindings of section 6.3 hold, and the
+session is complete.
 
 Signing keys are per installation (`proof-signing-key`, 32-byte seed; the public pin in
 `proof-signing-public-key`). Vectors use a key generated for them

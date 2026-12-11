@@ -64,3 +64,16 @@ test("usage errors exit 2", () => {
   assert.equal(run().exit, 2);
   assert.equal(run("x", "--bogus").exit, 2);
 });
+
+test("--session-id and --status are enforced: another session or verdict exits 1", () => {
+  const t = join(vectors, "transcripts/valid-rfc8785/transcript.jsonl");
+  const wrong = run(t, "--session-id", "someone-else", "--status", "failed");
+  assert.equal(wrong.exit, 1);
+  assert.equal(wrong.out.ok, false);
+  assert.equal(wrong.out.error.code, "incomplete_session");
+  assert.deepEqual(wrong.out.completeness.gaps.map((g) => g.gap), ["session_id_mismatch", "status_mismatch"]);
+  const truncated = run(join(vectors, "transcripts/valid-truncated-incomplete/transcript.jsonl"), "--status", "ok");
+  assert.equal(truncated.exit, 1);
+  assert.deepEqual(truncated.out.completeness.gaps.map((g) => g.gap), ["not_terminated"]);
+  assert.equal(run(join(vectors, "transcripts/valid-rust-serde/transcript.jsonl"), "--require-complete").exit, 0);
+});

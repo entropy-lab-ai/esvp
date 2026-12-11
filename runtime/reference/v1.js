@@ -207,39 +207,91 @@ export function schemaErrorsV1(bytes, { unchained = false } = {}) {
   return out;
 }
 
+/** Session facts of payload events, in the shape esvp.completeness expects. */
+function sessionFacts(events) {
+  const facts = { first: undefined, last: undefined, sessionId: undefined, started: 0, finished: 0, status: undefined };
+  events.forEach((e, index) => {
+    const type = e && typeof e === "object" && typeof e.type === "string" ? e.type : undefined;
+    if (index === 0) facts.first = type;
+    facts.last = type;
+    if (type === "session_started") {
+      facts.started += 1;
+      if (facts.sessionId === undefined && typeof e.session_id === "string") facts.sessionId = e.session_id;
+    }
+    if (type === "session_finished") {
+      facts.finished += 1;
+      facts.status = typeof e.status === "string" ? e.status : undefined;
+    }
+  });
+  return facts;
+}
+
+/**
+ * The gaps that make a verification fail. Completeness is enforced whenever it was checked
+ * (the caller passed `expecting` or `requireComplete`); `allowUnterminated` tolerates only
+ * the not_terminated gap (a session still running).
+ */
+function blockingGaps(completeness, options) {
+  if (!completeness?.checked) return [];
+  return completeness.gaps.filter((g) => !(options.allowUnterminated === true && g.gap === "not_terminated"));
+}
+
+function incompleteError(gaps) {
+  return { code: "incomplete_session", line: null, message: `session is not complete: ${gaps.map((g) => g.gap).join(", ")}` };
+}
+
 /**
  * Verifies transcript bytes of either version.
- *  - v1: chain integrity (README section 5.1), completeness when `expecting` is given
- *    (section 5.2), and the v1 schema;
+ *  - v1: chain integrity (README section 5.1) with the optional anchors
+ *    `expectedChainHead`/`expectedEventCount`, and the v1 schema;
  *  - v0: the v0 validator (no chain exists to verify).
+ * Completeness (README section 5.2) is checked when the caller states expectations
+ * (`expecting: {sessionId?, status?}`, possibly empty) or `requireComplete`, and then it is
+ * part of `ok`: a transcript of another session, with another verdict, not started or not
+ * terminated is not valid for that caller. `allowUnterminated` accepts a session that has
+ * not finished yet (every other gap still fails).
  * Never throws; `ok` says whether the transcript is acceptable.
  */
 export function verifyTranscriptBytes(bytes, options = {}) {
   const buffer = Buffer.from(bytes);
   const version = detectTranscriptVersion(buffer);
+  const expecting = options.expecting ?? (options.requireComplete === true ? {} : undefined);
   if (version === "v0") {
+    let events;
     try {
-      const { events } = decodeTranscript(buffer.toString("utf8"));
+      ({ events } = decodeTranscript(buffer.toString("utf8")));
       assertValidTranscript(events);
-      return { ok: true, version, mode: "none", events: events.length, chainHead: null, chain: { verified: false, reason: "v0 transcripts carry no chain" }, schemaErrors: [] };
     } catch (e) {
       return { ok: false, version, mode: "none", error: errorReport(e), schemaErrors: [] };
     }
+    const completeness = esvp.completeness(expecting, sessionFacts(events));
+    const gaps = blockingGaps(completeness, options);
+    return {
+      ok: gaps.length === 0,
+      version,
+      mode: "none",
+      events: events.length,
+      chainHead: null,
+      chain: { verified: false, reason: "v0 transcripts carry no chain" },
+      completeness,
+      schemaErrors: [],
+      ...(gaps.length ? { error: incompleteError(gaps) } : {}),
+    };
   }
   let result;
   try {
     result = esvp.verifyTranscript(buffer, {
       expectedChainHead: options.expectedChainHead,
       expectedEventCount: options.expectedEventCount,
-      expecting: options.expecting,
+      expecting,
     });
   } catch (e) {
     return { ok: false, version, error: errorReport(e), chain: { verified: false }, schemaErrors: [] };
   }
   const schemaErrors = options.schema === false ? [] : schemaErrorsV1(buffer);
-  const incomplete = options.requireComplete === true && !result.completeness.complete;
+  const gaps = blockingGaps(result.completeness, options);
   return {
-    ok: schemaErrors.length === 0 && !incomplete,
+    ok: schemaErrors.length === 0 && gaps.length === 0,
     version,
     mode: result.mode,
     events: result.eventCount,
@@ -247,7 +299,7 @@ export function verifyTranscriptBytes(bytes, options = {}) {
     chain: { verified: true, head: result.chainHead, eventCount: result.eventCount },
     completeness: result.completeness,
     schemaErrors,
-    ...(incomplete ? { error: { code: "incomplete_session", line: null, message: "session is not complete" } } : {}),
+    ...(gaps.length ? { error: incompleteError(gaps) } : {}),
   };
 }
 
@@ -275,6 +327,18 @@ export function parseTrustedKey(text) {
 /** The trusted keys of `files` (see parseTrustedKey for the accepted forms). */
 export function readTrustedKeyFiles(files = []) {
   return files.map((f) => parseTrustedKey(readFileSync(f, "utf8"))).filter(Boolean);
+}
+
+/** Structural equality of two JSON values; undefined (a missing member) equals null. */
+function jsonEqual(a, b) {
+  const x = a === undefined ? null : a;
+  const y = b === undefined ? null : b;
+  if (x === null || y === null || typeof x !== "object" || typeof y !== "object") return Object.is(x, y) || (x === 0 && y === 0);
+  if (Array.isArray(x) !== Array.isArray(y)) return false;
+  if (Array.isArray(x)) return x.length === y.length && x.every((v, i) => jsonEqual(v, y[i]));
+  const kx = Object.keys(x).filter((k) => x[k] !== undefined);
+  const ky = Object.keys(y).filter((k) => y[k] !== undefined);
+  return kx.length === ky.length && kx.every((k) => Object.hasOwn(y, k) && jsonEqual(x[k], y[k]));
 }
 
 /**
@@ -319,8 +383,14 @@ export function kelvinCliProfile(dir, manifest, chain) {
     }
     if (e.type === "session_finished") {
       finishedAt = i;
-      if (Object.hasOwn(e, "agent_steps") && e.agent_steps !== report.agent_steps) errors.push("session_finished.agent_steps differs from the report");
-      if (Object.hasOwn(e, "answer") && (e.answer ?? null) !== (report.answer ?? null)) errors.push("session_finished.answer differs from the report");
+      // As `kelvin verify` (evidence.rs verify_chain_bytes): when the terminal event carries
+      // agent_steps, both agent_steps and answer must equal the report's, a missing member
+      // counting as null on either side; and report.passed must be the terminal verdict.
+      if (Object.hasOwn(e, "agent_steps")) {
+        if (!jsonEqual(e.agent_steps, report.agent_steps)) errors.push("session_finished.agent_steps differs from the report");
+        if (!jsonEqual(e.answer, report.answer)) errors.push("session_finished.answer differs from the report");
+      }
+      if (report.passed !== (e.status === "ok")) errors.push("report.passed disagrees with the session_finished status");
     }
   });
   return { name: "kelvin-cli", ok: errors.length === 0, errors: errors.slice(0, MAX_SCHEMA_ERRORS) };

@@ -10,10 +10,13 @@
 //   --allow-untrusted      check a capsule against its own key when no trusted key matches;
 //                          the result says trusted:false and proves nothing about who wrote it
 //   --refuse-unlisted      refuse capsules holding files the manifest does not list
-//   --session-id <id>      transcripts: expected session_started.session_id (completeness)
-//   --status ok|failed     transcripts: expected session_finished.status (completeness)
+//   --session-id <id>      transcripts: expected session_started.session_id; with it (or
+//                          --status) completeness is enforced: a transcript of another
+//                          session, with another verdict, or not started or terminated fails
+//   --status ok|failed     transcripts: expected session_finished.status (same rule)
 //   --require-v1           refuse transcripts without a v1 hash chain
-//   --require-complete     refuse transcripts whose session is not complete
+//   --require-complete     refuse transcripts whose session is not complete (started and
+//                          terminated) even without --session-id/--status
 //   --pretty               indent the JSON output
 //
 // Prints one JSON object. Exit 0 when the input is valid, 1 when it is not, 2 on usage errors.

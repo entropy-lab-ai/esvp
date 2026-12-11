@@ -114,16 +114,32 @@ Transcripts importados (`POST /transcripts`) são imutáveis: o servidor nunca o
 - `transcript`: versão (`v1`/`v0`), modo (`rfc8785`/`legacy`), `chainHead`, número de eventos,
   completude (`not_started`, `not_terminated`, `session_id_mismatch`, `status_mismatch`) e erros
   de schema; ou o código de erro da cadeia (`payload_hash_mismatch`, `broken_link`,
-  `sequence_not_dense`, `duplicate_key`, ...);
+  `sequence_not_dense`, `duplicate_key`, `chain_head_mismatch`, `event_count_mismatch`, ...).
+  A completude entra no `ok`: o transcript tem que ser da sessão, com o veredito que o servidor
+  gravou, e terminado (só uma sessão `running` pode estar sem `session_finished`);
+- `anchor`: a âncora que o servidor guardou ao escrever (ou importar) o transcript, em memória
+  e no `session.json`: SHA-256 dos bytes exatos, versão, `chain_head`, `event_count` e
+  `session_id`. Erros: `transcript_digest_mismatch`, `version_mismatch` (por exemplo uma sessão
+  v1 reescrita como v0), `event_count_mismatch` e `anchor_missing` (sessão gravada antes das
+  âncoras: não fica `ok`). A cadeia sozinha não pega uma linha apagada, reordenada ou
+  re-hasheada (o `payloadHash` não cobre o elo, README v1 seção 5.1); a âncora pega. Ela vale
+  o que vale o diretório `runs/` do servidor: para evidência que sai do servidor, use uma
+  cápsula selada;
 - `artifacts`: cada artifact do transcript conferido por SHA-256 e tamanho no disco;
 - `capsules`: cada cápsula anexada (`kind: kelvin_capsule`) verificada por completo: assinatura
   Ed25519 (`seal.status` `trusted` só para chaves de `ESVP_TRUSTED_KEYS`; com outra chave,
-  `untrusted` e a integridade conferida pela própria chave do pacote), digests de todos os
-  arquivos, cadeia com âncoras `esvpChainHead`/`esvpEventCount`, perfil kelvin-cli
-  (`report.json`) e schema;
-- `ok`: transcript válido, artifacts íntegros e cápsulas íntegras.
+  `untrusted` e a integridade conferida pela própria chave do pacote, só para diagnóstico),
+  digests de todos os arquivos, cadeia com âncoras `esvpChainHead`/`esvpEventCount`, perfil
+  kelvin-cli (`report.json`) e schema;
+- `ok`: transcript válido e completo, âncora conferida, artifacts íntegros e cada cápsula com
+  `ok` (selo de chave confiável, integridade, schema e perfil). Uma cápsula selada por chave
+  fora de `ESVP_TRUSTED_KEYS` deixa a sessão `ok: false`;
+- `problems`: lista curta do que impediu o `ok`.
 
 `POST /verify/transcript` verifica um transcript enviado sem guardar (200 válido, 422 inválido).
+A sessão tem que estar completa (começada e terminada) e, quando o chamador manda
+`session_id`/`status` (query ou corpo JSON), ser dessa sessão e desse veredito; qualquer lacuna
+de completude devolve 422 com `error.code` `incomplete_session`.
 `POST /transcripts` verifica e guarda um transcript byte a byte como sessão somente leitura
 (201; 422 se não verificar). O corpo é o JSONL cru (`content-type: application/x-ndjson`,
 `?session_id=` opcional) ou JSON `{"transcript": "<jsonl>", "session_id": "...", "meta": {...}}`.
@@ -160,7 +176,16 @@ Roda as ações Android de uma sessão ESVP pelo Kelvin CLI. Uma sessão é um `
 4. O pacote volta como artifacts `kelvin_capsule` (`kelvin/capsule.json`, com o resultado da
    verificação no `meta`: verificador de referência ESVP v1 e `kelvin verify`) e
    `kelvin_capsule_signature` (`kelvin/capsule.sig`). Os demais arquivos do pacote ficam em
-   `GET /sessions/:id/artifacts/kelvin/<arquivo>`.
+   `GET /sessions/:id/artifacts/kelvin/<arquivo>`. A sessão só termina `finished` (e
+   `session_finished.status` `ok`) quando o run passou, foi selado e a cápsula verificou nas
+   duas checagens (referência com chave confiável e `kelvin verify`); senão termina `failed`
+   com o motivo em `error`.
+
+O endpoint de decisão (`127.0.0.1`, porta aleatória) exige `Authorization: Bearer <token>`,
+um token aleatório por sessão que o executor passa ao Kelvin pela variável de ambiente
+`ESVP_KELVIN_DECISION_KEY` (`--decision-key-env`), nunca na linha de comando; o Kelvin não grava
+chaves no transcript. Um pedido sem o token recebe 401 e não substitui o pedido do Kelvin nem
+planta um frame.
 
 Variáveis: `KELVIN_BIN` (obrigatória), `KELVIN_TRUSTED_KEYS` (arquivos de chave pública
 aceitos; padrão: a chave que `kelvin key` imprime, a da instalação que selou),

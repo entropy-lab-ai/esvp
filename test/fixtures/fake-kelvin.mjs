@@ -135,7 +135,13 @@ for (let step = 0; step < 300; step++) {
   };
   let reply;
   try {
-    const res = await fetch(`${endpoint}/chat/completions`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(Number(flag("--decision-timeout") || 60) * 1000) });
+    // Like kelvin: the bearer key comes from the variable --decision-key-env names.
+    const keyEnv = flag("--decision-key-env");
+    const bearer = keyEnv ? process.env[keyEnv] : undefined;
+    if (keyEnv && !bearer) throw new Error(`--decision-key-env ${keyEnv}: the variable is empty or unset`);
+    const headers = { "content-type": "application/json", ...(bearer ? { authorization: `Bearer ${bearer}` } : {}) };
+    const res = await fetch(`${endpoint}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(Number(flag("--decision-timeout") || 60) * 1000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     reply = await res.json();
   } catch (e) {
     error = `Decision endpoint failed: ${e.message}`;

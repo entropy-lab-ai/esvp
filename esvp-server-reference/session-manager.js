@@ -35,6 +35,76 @@ const SESSION_ID_RE = /^[A-Za-z0-9_-]{1,160}$/;
 /** Artifact kinds that point at a sealed capsule folder (capsule.json inside it). */
 const CAPSULE_ARTIFACT_KINDS = new Set(["kelvin_capsule"]);
 
+/**
+ * What the server knows about a transcript it wrote or imported: the SHA-256 of the exact
+ * bytes, the version, the event count, the session id and, for v1, the chain head.
+ */
+function transcriptAnchor(bytes, version, events, chainHead) {
+  let head = chainHead ?? null;
+  if (version === "v1" && head === null) {
+    const text = bytes.toString("utf8").trimEnd();
+    const last = text.slice(text.lastIndexOf("\n") + 1);
+    try {
+      head = last ? JSON.parse(last).payloadHash ?? null : null;
+    } catch {
+      head = null;
+    }
+  }
+  const started = events.find((event) => event?.type === "session_started");
+  return {
+    transcript_version: version,
+    transcript_sha256: sha256Hex(bytes),
+    event_count: events.length,
+    chain_head: version === "v1" ? head : null,
+    session_id: typeof started?.session_id === "string" ? started.session_id : null,
+  };
+}
+
+function validAnchor(anchor) {
+  if (!anchor || typeof anchor !== "object") return null;
+  if (!["v0", "v1"].includes(anchor.transcript_version)) return null;
+  if (typeof anchor.transcript_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(anchor.transcript_sha256)) return null;
+  if (!Number.isInteger(anchor.event_count) || anchor.event_count < 0) return null;
+  return {
+    transcript_version: anchor.transcript_version,
+    transcript_sha256: anchor.transcript_sha256,
+    event_count: anchor.event_count,
+    chain_head: typeof anchor.chain_head === "string" ? anchor.chain_head : null,
+    session_id: typeof anchor.session_id === "string" ? anchor.session_id : null,
+  };
+}
+
+/** Compares transcript bytes (and their verification) with the session's anchor. */
+function checkTranscriptAnchor(anchor, sessionVersion, bytes, transcript) {
+  if (!anchor) {
+    return {
+      checked: false,
+      ok: false,
+      errors: [{ code: "anchor_missing", message: "the server holds no anchor for this transcript (written before anchors existed, or session.json lost it); its content cannot be tied to what the server wrote" }],
+    };
+  }
+  const errors = [];
+  const digest = sha256Hex(bytes);
+  if (transcript.version !== anchor.transcript_version || sessionVersion !== anchor.transcript_version) {
+    errors.push({ code: "version_mismatch", expected: anchor.transcript_version, found: transcript.version });
+  }
+  if (digest !== anchor.transcript_sha256) {
+    errors.push({ code: "transcript_digest_mismatch", expected: anchor.transcript_sha256, found: digest });
+  }
+  if (typeof transcript.events === "number" && transcript.events !== anchor.event_count) {
+    errors.push({ code: "event_count_mismatch", expected: anchor.event_count, found: transcript.events });
+  }
+  return { checked: true, ok: errors.length === 0, ...anchor, errors };
+}
+
+function capsuleProblem(c) {
+  if (c.error?.code) return c.error.code;
+  if (c.seal && c.seal.trusted !== true) return "sealed by a key that is not trusted (ESVP_TRUSTED_KEYS)";
+  if (c.integrity !== true) return "integrity or schema";
+  if (c.profile && !c.profile.ok) return `kelvin-cli profile: ${c.profile.errors.join("; ")}`;
+  return "not verified";
+}
+
 export class ESVPReferenceSessionManager {
   constructor(options = {}) {
     this.rootDir = resolve(options.rootDir || process.cwd(), "runs");
@@ -629,17 +699,35 @@ export class ESVPReferenceSessionManager {
   }
 
   /**
-   * Verifies a session from disk: the transcript bytes (ESVP v1 chain, or the v0 validator
-   * for v0 transcripts), the digest of every artifact the transcript binds, and every sealed
-   * capsule attached to it (kind kelvin_capsule).
+   * Verifies a session from disk against what the server knows it wrote:
+   *  - the transcript bytes: ESVP v1 chain (or the v0 validator), its completeness for this
+   *    session (session id, the verdict the server recorded, terminated unless the session is
+   *    still running), and the anchor kept when the server last wrote or imported it (digest
+   *    of the exact bytes, version, chain head and event count). The chain alone cannot catch
+   *    a deleted, reordered or re-hashed line, nor a v1 file rewritten as v0 (README section
+   *    5.1: payloadHash does not cover the link); the anchor does;
+   *  - the digest of every artifact the transcript binds;
+   *  - every sealed capsule attached to it (kind kelvin_capsule), which must verify in full:
+   *    sealed by a key of ESVP_TRUSTED_KEYS, integrity, schema and the kelvin-cli profile.
+   * `ok` is true only when all of these hold.
    */
   async verifySession(sessionId) {
     const session = this.requireSession(sessionId);
     const bytes = await readFile(session.transcriptPath);
     const finish = [...session.transcript].reverse().find((event) => event?.type === "session_finished");
+    const anchor = session.anchor || null;
+    const started = session.transcript.find((event) => event?.type === "session_started");
     const transcript = verifyTranscriptBytes(bytes, {
-      expecting: finish ? { sessionId: session.id, status: finish.status } : { sessionId: session.id },
+      expecting: {
+        sessionId: anchor?.session_id ?? (typeof started?.session_id === "string" ? started.session_id : session.id),
+        ...(finish && typeof finish.status === "string" ? { status: finish.status } : {}),
+      },
+      allowUnterminated: session.status === "running",
+      ...(anchor?.transcript_version === "v1" && typeof anchor.chain_head === "string" && Number.isInteger(anchor.event_count)
+        ? { expectedChainHead: anchor.chain_head, expectedEventCount: anchor.event_count }
+        : {}),
     });
+    const anchorCheck = checkTranscriptAnchor(anchor, session.transcriptVersion, bytes, transcript);
     const root = session.runDir.endsWith(sep) ? session.runDir : `${session.runDir}${sep}`;
     const artifacts = { checked: 0, missing: [], mismatched: [] };
     const capsules = [];
@@ -655,6 +743,7 @@ export class ESVPReferenceSessionManager {
       if (!data) artifacts.missing.push(event.path);
       else if (sha256Hex(data) !== event.sha256 || data.length !== event.bytes) artifacts.mismatched.push({ path: event.path, reason: "digest or size differs" });
       if (CAPSULE_ARTIFACT_KINDS.has(event.kind)) {
+        // allowUntrusted only to report what a foreign seal says; `ok` still needs trust.
         capsules.push({
           artifact_path: event.path,
           ...verifyCapsuleDir(dirname(absPath), { trustedKeys: this.trustedKeys, allowUntrusted: true }),
@@ -662,11 +751,20 @@ export class ESVPReferenceSessionManager {
       }
     }
     const artifactsOk = artifacts.missing.length === 0 && artifacts.mismatched.length === 0;
+    const capsulesOk = capsules.every((c) => c.ok === true);
+    const problems = [
+      ...(transcript.ok ? [] : [`transcript: ${transcript.error?.code || "schema"}`]),
+      ...anchorCheck.errors.map((e) => `anchor: ${e.code}`),
+      ...(artifactsOk ? [] : ["artifacts: missing or mismatched"]),
+      ...capsules.filter((c) => c.ok !== true).map((c) => `capsule ${c.artifact_path}: ${capsuleProblem(c)}`),
+    ];
     return {
       session_id: session.id,
       status: session.status,
-      ok: transcript.ok && artifactsOk && capsules.every((c) => c.integrity === true),
+      ok: transcript.ok && anchorCheck.ok && artifactsOk && capsulesOk,
+      problems,
       transcript,
+      anchor: anchorCheck,
       artifacts: { ...artifacts, ok: artifactsOk },
       capsules,
       trusted_keys: this.trustedKeys.length,
@@ -744,6 +842,7 @@ export class ESVPReferenceSessionManager {
       transcriptInfo,
     });
     session.transcriptVersion = verification.version;
+    session.anchor = transcriptAnchor(buffer, verification.version, events, verification.chainHead);
     session.imported = true;
     session.createdAt = nowIso();
     session.updatedAt = session.createdAt;
@@ -751,7 +850,7 @@ export class ESVPReferenceSessionManager {
       if (ids[index] && event && typeof event === "object") session.eventIds.set(event, ids[index]);
     });
     this.sessions.set(sessionId, session);
-    const manifest = { session: this.publicSession(session), meta: session.meta, imported_at: nowIso(), verification };
+    const manifest = { session: this.publicSession(session), meta: session.meta, anchor: session.anchor, imported_at: nowIso(), verification };
     await writeFile(session.manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
     return { session: this.publicSession(session), verification };
   }
@@ -869,13 +968,15 @@ export class ESVPReferenceSessionManager {
     } else if (hasFinished(session.transcript)) {
       assertValidTranscript(session.transcript);
     }
-    await writeTranscriptFile(session.transcriptPath, session.transcript, {
+    const text = await writeTranscriptFile(session.transcriptPath, session.transcript, {
       version: session.transcriptVersion,
       idFor: (event) => eventIdFor(session, event),
     });
+    session.anchor = transcriptAnchor(Buffer.from(text, "utf8"), session.transcriptVersion, session.transcript);
     const manifest = {
       session: this.publicSession(session),
       meta: session.meta || {},
+      anchor: session.anchor,
       persisted_at: nowIso(),
     };
     await writeFile(session.manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
@@ -949,7 +1050,13 @@ export class ESVPReferenceSessionManager {
           manifest,
           transcriptInfo,
         });
-        session.transcriptVersion = detectTranscriptVersion(text);
+        // The version the server wrote wins over what the file now looks like, so a v1
+        // session rewritten as v0 is caught by verifySession instead of being relabelled.
+        const anchor = validAnchor(manifest?.anchor);
+        session.anchor = anchor;
+        session.transcriptVersion =
+          anchor?.transcript_version ??
+          (["v0", "v1"].includes(manifest?.session?.transcript_version) ? manifest.session.transcript_version : detectTranscriptVersion(text));
         session.imported = manifest?.session?.imported === true;
         transcript.forEach((event, index) => {
           if (ids[index] && event && typeof event === "object") session.eventIds.set(event, ids[index]);

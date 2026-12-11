@@ -14,6 +14,8 @@
 //                  getUITree reads the window with `kelvin inspect`, wait sleeps locally.
 //   finishSession  answers "terminate: success": Kelvin judges the finish, seals the package
 //                  (capsule.json + capsule.sig, Ed25519 with this installation's key) and exits.
+//                  The session ends "ok" only when the run passed, was sealed and the capsule
+//                  verifies (reference verifier with a trusted key and `kelvin verify`).
 //   failSession    answers "terminate: fail": Kelvin ends the run as failed, still sealed.
 //
 // The sealed package is returned as ESVP artifacts (kind `kelvin_capsule` for capsule.json,
@@ -36,7 +38,7 @@ import { promisify } from "node:util";
 import { sha256Hex } from "../../runtime/reference/util.js";
 import { parseTrustedKey, readTrustedKeyFiles, verifyCapsuleDir } from "../../runtime/reference/v1.js";
 import { writeArtifactContent } from "../common/storage.js";
-import { DecisionBridge } from "./decision-bridge.js";
+import { BRIDGE_KEY_ENV, DecisionBridge } from "./decision-bridge.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -193,6 +195,8 @@ export class KelvinExecutor {
       "--output", output,
       "--decision", "openai",
       "--decision-endpoint", bridge.endpoint,
+      // The bridge token travels in the environment; Kelvin sends it as a bearer key.
+      "--decision-key-env", BRIDGE_KEY_ENV,
       "--decision-scale", "1",
       "--decision-timeout", String(envInt("KELVIN_DECISION_TIMEOUT_S", 600, 5, 86_400)),
       "--decision-settle-ms", String(Number.isInteger(kelvinMeta.settle_ms) ? kelvinMeta.settle_ms : 300),
@@ -221,7 +225,7 @@ export class KelvinExecutor {
       exit: null,
       finished: false,
     };
-    const child = spawn(bin, args, { cwd: runDir, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(bin, args, { cwd: runDir, env: { ...process.env, [BRIDGE_KEY_ENV]: bridge.token }, stdio: ["ignore", "pipe", "pipe"] });
     context.child = child;
     child.stdout.on("data", (d) => {
       context.stdout = (context.stdout + d.toString("utf8")).slice(-MAX_LOG_BYTES);
@@ -419,16 +423,20 @@ export class KelvinExecutor {
     await context.bridge.close();
 
     const result = parseRunResult(context.stdout);
-    const events = await this.capsuleEvents(context, result);
+    const { events, verification } = await this.capsuleEvents(context, result);
     const passed = result?.passed === true;
     const sealed = result?.sealed === true;
-    const ok = success && passed && sealed;
+    // The session succeeds only when the capsule it returns verifies: both independent
+    // checks (reference verifier with a trusted key, and `kelvin verify`) must accept it.
+    const verified = verification !== null && verification.reference.ok === true && verification.kelvin_verify.ok === true;
+    const ok = success && passed && sealed && verified;
     const error = ok
       ? null
       : reason ||
         (refusals.length ? `Kelvin recusou o fim: ${refusals.at(-1)}` : null) ||
         result?.error ||
         (sealed ? null : `pacote não selado: ${result?.seal_error || tail(context.stderr) || "motivo desconhecido"}`) ||
+        (sealed && !verified ? `cápsula selada não verificou: ${verificationProblem(verification)}` : null) ||
         `kelvin run falhou (exit=${context.exit?.code ?? "null"})`;
     return { status: ok ? "ok" : "failed", error, events };
   }
@@ -445,8 +453,9 @@ export class KelvinExecutor {
       transcript_event_count: result?.transcript_event_count ?? null,
     };
     const events = [];
+    let verification = null;
     if (existsSync(capsulePath) && existsSync(sigPath)) {
-      const verification = await this.verifyCapsule(context);
+      verification = await this.verifyCapsule(context);
       const capsule = readFileSync(capsulePath);
       const sig = readFileSync(sigPath);
       events.push({
@@ -482,7 +491,7 @@ export class KelvinExecutor {
         });
       }
     }
-    return events;
+    return { events, verification };
   }
 
   /** Trusted keys: KELVIN_TRUSTED_KEYS files, else the public key `kelvin key` prints. */
@@ -562,6 +571,18 @@ function parseRunResult(stdout) {
   } catch {
     return null;
   }
+}
+
+function verificationProblem(verification) {
+  if (!verification) return "sem capsule.json/capsule.sig";
+  const parts = [];
+  const ref = verification.reference;
+  if (!ref.ok) {
+    const detail = ref.error?.code || (ref.seal !== "trusted" ? `selo ${ref.seal ?? "desconhecido"} (chave fora de KELVIN_TRUSTED_KEYS)` : null) || ref.profile_errors[0] || (ref.schema_errors ? "schema" : "integridade");
+    parts.push(`verificador de referência: ${detail}`);
+  }
+  if (!verification.kelvin_verify.ok) parts.push(`kelvin verify: ${verification.kelvin_verify.error || "recusou"}`);
+  return parts.join("; ") || "motivo desconhecido";
 }
 
 function summarizeError(error) {
