@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "eventId": "evt_08wx1y3z5a7b9c1d3e5f7g9h1j",
+  "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+  "sequence": 2,
+  "previousHash": "5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b",
+  "type": "checkpoint_captured",
+  "payloadHash": "af03e17daf03e17daf03e17daf03e17daf03e17daf03e17daf03e17daf03e17d",
+  "occurredAt": "2026-07-24T14:06:12Z"
+}

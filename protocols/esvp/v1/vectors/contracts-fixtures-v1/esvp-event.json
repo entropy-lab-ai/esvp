@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "eventId": "evt_06rs9t1v3w5x7y9z1a3b5c7d9e",
+  "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+  "sequence": 0,
+  "previousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "type": "attempt_state_changed",
+  "payloadHash": "5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b",
+  "occurredAt": "2026-07-24T14:05:00Z"
+}

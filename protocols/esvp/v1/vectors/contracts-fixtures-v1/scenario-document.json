@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "scn_02jd5f7g9h1k3m5n7p9q1r3s5t",
+  "version": 3,
+  "platform": "ios-simulator",
+  "executionProfile": {
+    "runtimeBuild": "22A3354",
+    "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
+    "locale": "pt_BR",
+    "timezone": "America/Sao_Paulo",
+    "appearance": "light",
+    "orientation": "portrait"
+  },
+  "environmentId": "env_03kv6w8x0y2z4a6b8c0d2e4f6g",
+  "fixtureSetId": "fix_04mn7p9q1r3s5t7v9w1x3y5z7a",
+  "setup": [],
+  "steps": [
+    {
+      "id": "open",
+      "action": "launch",
+      "timeoutMs": 15000,
+      "retrySafety": "safe"
+    },
+    {
+      "id": "capture-home",
+      "action": "checkpoint",
+      "timeoutMs": 5000,
+      "retrySafety": "safe"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "home-visual",
+      "type": "image_similarity",
+      "threshold": 0.98,
+      "deterministic": true
+    }
+  ],
+  "cleanup": [],
+  "evaluatorPolicy": {
+    "deterministicRequired": true,
+    "model": "disabled"
+  }
+}

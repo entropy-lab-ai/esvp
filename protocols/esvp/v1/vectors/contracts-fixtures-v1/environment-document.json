@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "env_03kv6w8x0y2z4a6b8c0d2e4f6g",
+  "version": 1,
+  "kind": "demo",
+  "production": false,
+  "permissions": [
+    {
+      "service": "location",
+      "state": "granted"
+    },
+    {
+      "service": "photos",
+      "state": "denied"
+    },
+    {
+      "service": "contacts",
+      "state": "unset"
+    }
+  ]
+}

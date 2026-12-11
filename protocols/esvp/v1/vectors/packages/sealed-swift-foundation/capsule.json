@@ -1,0 +1,27 @@
+{
+  "agent": "kelvin-vector",
+  "artifacts": [
+    {
+      "bytes": 2851,
+      "kind": "transcript",
+      "path": "transcript.jsonl",
+      "sha256": "56d0282b4eb976a191fa402506a92f6437d091aeea30b03354ec1d37c29ee103"
+    }
+  ],
+  "capsuleID": "00000000-0000-4000-8000-CB33168E07E2",
+  "completedAt": "2026-12-11T00:00:02Z",
+  "esvpChainHead": "f2119b3068fa8f265a6559406ad4fb170dd85000533e3f7183ec951a88b2a267",
+  "esvpEventCount": 8,
+  "formatVersion": 2,
+  "goal": "Abrir configurações / salvar nota",
+  "platform": "ios",
+  "sessionID": "kelvin-vector-swift-0001",
+  "sourceVideoSHA256": "",
+  "startedAt": "2026-12-11T00:00:00Z",
+  "status": "ok",
+  "transcriptSHA256": "56d0282b4eb976a191fa402506a92f6437d091aeea30b03354ec1d37c29ee103",
+  "tukaCapabilityVersion": 0,
+  "tukaExitCode": 0,
+  "tukaFlags": [],
+  "warnings": []
+}

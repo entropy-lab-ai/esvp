@@ -1,0 +1,97 @@
+{
+  "rule": "README.md section 8",
+  "events": [
+    {
+      "local": "{\"id\":\"a852f471-47c8-4276-a1e2-c32df06427bd\",\"meta\":{\"apk_sha256\":null,\"device\":\"emulator-5554\",\"goal\":\"Save a note\",\"package\":\"com.example.notes\",\"scenario_sha256\":\"ee26f4137f88e2408f3f2e85b7d753592ca4b8034392d2bbd17247956c849c0a\"},\"payloadHash\":\"9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f\",\"previousHash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"schemaVersion\":1,\"sequence\":0,\"session_id\":\"kelvin-android-vector-0001\",\"t\":0,\"target\":\"android_device\",\"type\":\"session_started\"}",
+      "context": {
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sessionStartedAt": "2026-12-11T00:00:00Z"
+      },
+      "cloud": {
+        "schemaVersion": 1,
+        "eventId": "evt_a852f47147c84276a1e2c32df06427bd",
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sequence": 0,
+        "previousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "type": "session_started",
+        "payloadHash": "9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f",
+        "occurredAt": "2026-12-11T00:00:00.000Z"
+      },
+      "segmentPayloadSha256": "9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f"
+    },
+    {
+      "local": "{\"args\":{\"appId\":\"com.example.notes\"},\"id\":\"55a10d4d-6c32-4e80-9832-997efc9e324f\",\"name\":\"launch\",\"payloadHash\":\"0d5e7cc5fb8c766ef791f8a29b7d89d407c8e0f1bef953ff980f2825264cce0d\",\"previousHash\":\"9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f\",\"schemaVersion\":1,\"sequence\":1,\"t\":3,\"type\":\"action\"}",
+      "context": {
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sessionStartedAt": "2026-12-11T00:00:00Z"
+      },
+      "cloud": {
+        "schemaVersion": 1,
+        "eventId": "evt_55a10d4d6c324e809832997efc9e324f",
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sequence": 1,
+        "previousHash": "9faf944d4f91750110a6c639d5c50c44af59a9f6d3e136b1cbc7ea9a5358974f",
+        "type": "action",
+        "payloadHash": "0d5e7cc5fb8c766ef791f8a29b7d89d407c8e0f1bef953ff980f2825264cce0d",
+        "occurredAt": "2026-12-11T00:00:00.003Z"
+      },
+      "segmentPayloadSha256": "0d5e7cc5fb8c766ef791f8a29b7d89d407c8e0f1bef953ff980f2825264cce0d"
+    },
+    {
+      "local": "{\"bytes\":76,\"id\":\"59871ea9-4852-4380-8760-9aad07f2e88e\",\"kind\":\"ui_tree\",\"path\":\"observation-a.xml\",\"payloadHash\":\"1f418793e513ca530653c3bdb1ffe49e71df211a618f59d3def206c1b0e266f6\",\"previousHash\":\"0d5e7cc5fb8c766ef791f8a29b7d89d407c8e0f1bef953ff980f2825264cce0d\",\"schemaVersion\":1,\"sequence\":2,\"sha256\":\"a6b923abd796a74c36c39cadacd562bbac0503cbfa1a03c5f1498794ebc9ccb0\",\"t\":10,\"type\":\"artifact\"}",
+      "context": {
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sessionStartedAt": "2026-12-11T00:00:00Z"
+      },
+      "cloud": {
+        "schemaVersion": 1,
+        "eventId": "evt_59871ea94852438087609aad07f2e88e",
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sequence": 2,
+        "previousHash": "0d5e7cc5fb8c766ef791f8a29b7d89d407c8e0f1bef953ff980f2825264cce0d",
+        "type": "artifact",
+        "payloadHash": "1f418793e513ca530653c3bdb1ffe49e71df211a618f59d3def206c1b0e266f6",
+        "occurredAt": "2026-12-11T00:00:00.010Z"
+      },
+      "segmentPayloadSha256": "1f418793e513ca530653c3bdb1ffe49e71df211a618f59d3def206c1b0e266f6"
+    },
+    {
+      "local": "{\"id\":\"a4ede3c4-2d09-440e-917a-65c20de12482\",\"observation_hash\":\"a6b923abd796a74c36c39cadacd562bbac0503cbfa1a03c5f1498794ebc9ccb0\",\"payloadHash\":\"ff509c2fd7193a25b56398ad8b13ea70fcc0d2b323b8c6e58ef017cfbb05b594\",\"previousHash\":\"1f418793e513ca530653c3bdb1ffe49e71df211a618f59d3def206c1b0e266f6\",\"schemaVersion\":1,\"sequence\":3,\"sig\":\"list\",\"t\":11,\"type\":\"screen\",\"when\":\"before\"}",
+      "context": {
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sessionStartedAt": "2026-12-11T00:00:00Z"
+      },
+      "cloud": {
+        "schemaVersion": 1,
+        "eventId": "evt_a4ede3c42d09440e917a65c20de12482",
+        "executionAttemptId": "att_07tv0w2x4y6z8a0b2c4d6e8f0g",
+        "sequence": 3,
+        "previousHash": "1f418793e513ca530653c3bdb1ffe49e71df211a618f59d3def206c1b0e266f6",
+        "type": "screen",
+        "payloadHash": "ff509c2fd7193a25b56398ad8b13ea70fcc0d2b323b8c6e58ef017cfbb05b594",
+        "occurredAt": "2026-12-11T00:00:00.011Z"
+      },
+      "segmentPayloadSha256": "ff509c2fd7193a25b56398ad8b13ea70fcc0d2b323b8c6e58ef017cfbb05b594"
+    }
+  ],
+  "ids": [
+    {
+      "local": "bcfc7f0a-ca84-45a4-aa2f-87a9b81d636e",
+      "eventId": "evt_bcfc7f0aca8445a4aa2f87a9b81d636e",
+      "roundTrips": true
+    },
+    {
+      "local": null,
+      "eventId": "evt_06rs9t1v3w5x7y9z1a3b5c7d9e",
+      "roundTrips": false,
+      "note": "cloud-minted id (contracts-fixtures-v1/esvp-event.json): no local form"
+    },
+    {
+      "local": null,
+      "eventId": "evt_0_3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "roundTrips": false,
+      "valid": false,
+      "note": "EvidenceSpool default makeEventId (\"evt_<seq>_<UUID>\"): uppercase and '-' fail the cloud id body ^[0-9a-z]{8,64}$"
+    }
+  ]
+}

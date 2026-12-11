@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "specSection": "12.3, 12.5, 12.6, 12.7",
+  "machines": {
+    "evidenceVerdictResult": {
+      "initialStates": ["not_evaluated"],
+      "states": ["not_evaluated", "passed", "failed", "inconclusive"],
+      "terminalStates": ["passed", "failed", "inconclusive"],
+      "allowed": {
+        "not_evaluated": ["passed", "failed", "inconclusive"],
+        "passed": [],
+        "failed": [],
+        "inconclusive": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "failed",
+          "to": "passed",
+          "reason": "a verdict is written once; a correction creates a new evidence version"
+        },
+        {
+          "from": "inconclusive",
+          "to": "passed",
+          "reason": "re-running produces a new attempt and a new verdict, never an edit"
+        },
+        {
+          "from": "passed",
+          "to": "not_evaluated",
+          "reason": "a decided verdict never returns to the undecided state"
+        }
+      ]
+    },
+    "liveSessionState": {
+      "initialStates": ["allocating"],
+      "states": [
+        "allocating",
+        "preparing",
+        "active",
+        "paused",
+        "recovering",
+        "ending",
+        "ended",
+        "failed"
+      ],
+      "terminalStates": ["ended", "failed"],
+      "allowed": {
+        "allocating": ["preparing", "ending", "failed"],
+        "preparing": ["active", "ending", "failed"],
+        "active": ["paused", "recovering", "ending", "failed"],
+        "paused": ["active", "recovering", "ending", "failed"],
+        "recovering": ["active", "ending", "failed"],
+        "ending": ["ended", "failed"],
+        "ended": [],
+        "failed": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "allocating",
+          "to": "active",
+          "reason": "a session is prepared before it goes active"
+        },
+        {
+          "from": "active",
+          "to": "ended",
+          "reason": "ended is only reachable through ending"
+        },
+        {
+          "from": "recovering",
+          "to": "paused",
+          "reason": "recovery returns to active; pausing is a deliberate act on a live session"
+        },
+        {
+          "from": "ended",
+          "to": "active",
+          "reason": "terminal states never reopen; a rejoin allocates a new session"
+        }
+      ]
+    },
+    "workshopState": {
+      "initialStates": ["draft"],
+      "states": [
+        "draft",
+        "scheduled",
+        "preparing",
+        "active",
+        "reflecting",
+        "completed",
+        "cancelled",
+        "failed"
+      ],
+      "terminalStates": ["completed", "cancelled", "failed"],
+      "allowed": {
+        "draft": ["scheduled", "cancelled"],
+        "scheduled": ["preparing", "cancelled", "failed"],
+        "preparing": ["active", "cancelled", "failed"],
+        "active": ["reflecting", "cancelled", "failed"],
+        "reflecting": ["completed", "failed"],
+        "completed": [],
+        "cancelled": [],
+        "failed": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "active",
+          "to": "completed",
+          "reason": "a workshop only completes through reflecting"
+        },
+        {
+          "from": "draft",
+          "to": "failed",
+          "reason": "nothing has run yet, so a draft is cancelled rather than failed"
+        },
+        {
+          "from": "reflecting",
+          "to": "cancelled",
+          "reason": "the session is already over; reflection completes or fails"
+        },
+        {
+          "from": "completed",
+          "to": "active",
+          "reason": "terminal states never reopen"
+        }
+      ]
+    },
+    "approvalRequestState": {
+      "initialStates": ["pending"],
+      "states": ["pending", "approved", "rejected", "expired", "invalidated"],
+      "terminalStates": ["rejected", "expired", "invalidated"],
+      "allowed": {
+        "pending": ["approved", "rejected", "expired", "invalidated"],
+        "approved": ["invalidated"],
+        "rejected": [],
+        "expired": [],
+        "invalidated": []
+      },
+      "forbiddenExamples": [
+        {
+          "from": "rejected",
+          "to": "approved",
+          "reason": "a decision is taken once; changing it requires a new request"
+        },
+        {
+          "from": "invalidated",
+          "to": "approved",
+          "reason": "the subject hash changed, so the previous decision is never reused"
+        },
+        {
+          "from": "expired",
+          "to": "approved",
+          "reason": "an approval that timed out is re-requested, not revived"
+        },
+        {
+          "from": "approved",
+          "to": "rejected",
+          "reason": "reversing an approval invalidates it instead of rewriting the decision"
+        }
+      ]
+    }
+  }
+}

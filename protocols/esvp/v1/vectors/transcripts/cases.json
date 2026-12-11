@@ -1,0 +1,286 @@
+{
+  "generatedBy": "generate.mjs",
+  "cases": [
+    {
+      "name": "valid-swift-foundation",
+      "path": "transcripts/valid-swift-foundation/transcript.jsonl",
+      "dialect": "foundation",
+      "writtenBy": "probes/swift/writer.swift (EvidenceTranscript)",
+      "expectedSessionId": "kelvin-vector-swift-0001",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 8,
+        "chainHead": "f2119b3068fa8f265a6559406ad4fb170dd85000533e3f7183ec951a88b2a267",
+        "sessionComplete": true,
+        "gaps": []
+      },
+      "note": "Swift dialect. Floats are %.17g (216.66666666666666 -> 216.66666666666666, 601.6666666666666 -> 601.66666666666663, 0.3 -> 0.29999999999999999); a serde_json re-serialization does not reproduce these payload hashes."
+    },
+    {
+      "name": "valid-rust-serde",
+      "path": "transcripts/valid-rust-serde/transcript.jsonl",
+      "dialect": "serde",
+      "writtenBy": "probes/rust/src/bin/writer.rs (Record::event)",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 17,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": true,
+        "gaps": []
+      },
+      "note": "Rust dialect with every Kelvin event type. latency_ms 881.2 / scale_used 0.688 / scale 0.5 are shortest-form; Foundation re-serializes 881.2 as 881.20000000000005, so kelvin-node's verifier refuses this transcript (divergence D1)."
+    },
+    {
+      "name": "valid-rfc8785",
+      "path": "transcripts/valid-rfc8785/transcript.jsonl",
+      "dialect": "rfc8785",
+      "writtenBy": "generate.mjs writeJcs",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": true,
+        "mode": "rfc8785",
+        "events": 17,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": true,
+        "gaps": []
+      },
+      "note": "Same events as valid-rust-serde written in the new rfc8785 mode. Every line is its own JCS form. Verifiers that predate the mode refuse it (fail closed)."
+    },
+    {
+      "name": "valid-rust-serde-portable",
+      "path": "transcripts/valid-rust-serde-portable/transcript.jsonl",
+      "dialect": "serde",
+      "writtenBy": "probes/rust/src/bin/writer.rs (Record::event)",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 17,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": true,
+        "gaps": []
+      },
+      "note": "valid-rust-serde with latency_ms 881 and scale_used 0.5: no number whose Foundation form differs, so kelvin-node and kelvin-cli both accept it. Base of the single-defect cases."
+    },
+    {
+      "name": "valid-truncated-incomplete",
+      "path": "transcripts/valid-truncated-incomplete/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 16,
+        "chainHead": "ad2e153fa0e897c838296f40f7e409d9405bc0e16af6f2d0882d2a36e3af97b8",
+        "sessionComplete": false,
+        "gaps": [
+          "not_terminated"
+        ]
+      },
+      "note": "Intact chain, no terminal event: integrity holds, completeness reports not_terminated. kelvin-cli treats this as an integrity failure."
+    },
+    {
+      "name": "valid-head-cut-incomplete",
+      "path": "transcripts/valid-head-cut-incomplete/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 15,
+        "chainHead": "0958c2b03108c9b4ce30e09bc85fbab8d385513bb366baa5649a8acbc7a77b40",
+        "sessionComplete": false,
+        "gaps": [
+          "not_started"
+        ]
+      },
+      "note": "First two events removed and the chain rebuilt from genesis: integrity holds, completeness reports not_started."
+    },
+    {
+      "name": "divergent-legacy-bom-kept",
+      "path": "transcripts/divergent-legacy-bom-kept/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": true,
+        "mode": "legacy",
+        "events": 17,
+        "chainHead": "d2da3b4bb7d06f6a319a4208ac3d5b1974224bd5a92b28f66d8b96f19626d038",
+        "sessionComplete": true,
+        "gaps": []
+      },
+      "note": "Payload string starts with U+FEFF and the hash covers it. Valid under the lexical rule and serde_json; Foundation strips the BOM while parsing, so kelvin-node refuses it. Writers MUST strip leading U+FEFF (both modes)."
+    },
+    {
+      "name": "invalid-payload-tampered",
+      "path": "transcripts/invalid-payload-tampered/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "payload_hash_mismatch",
+        "line": 8
+      },
+      "note": "Payload edited after sealing; payloadHash left as written."
+    },
+    {
+      "name": "invalid-sequence-gap",
+      "path": "transcripts/invalid-sequence-gap/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "sequence_not_dense",
+        "line": 5
+      },
+      "note": "Line 5 removed: sequence jumps from 4 to 6."
+    },
+    {
+      "name": "invalid-broken-link",
+      "path": "transcripts/invalid-broken-link/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "broken_link",
+        "line": 3
+      },
+      "note": "previousHash of line 3 does not point at line 2."
+    },
+    {
+      "name": "invalid-missing-id",
+      "path": "transcripts/invalid-missing-id/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "missing_chain_field",
+        "line": 2
+      },
+      "note": "Line 2 has no id member."
+    },
+    {
+      "name": "invalid-schema-version-2",
+      "path": "transcripts/invalid-schema-version-2/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "invalid_chain_field",
+        "line": 0
+      },
+      "note": "schemaVersion must be the integer 1. kelvin-node does not check the value (divergence D6)."
+    },
+    {
+      "name": "invalid-sequence-float",
+      "path": "transcripts/invalid-sequence-float/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "invalid_chain_field",
+        "line": 0
+      },
+      "note": "sequence must be an integer token. kelvin-node reads NSNumber.intValue and accepts 0.0 (divergence D6)."
+    },
+    {
+      "name": "invalid-empty-line",
+      "path": "transcripts/invalid-empty-line/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "empty_line",
+        "line": 4
+      },
+      "note": "An empty line between events. kelvin-node skips it, kelvin-cli refuses (divergence D7)."
+    },
+    {
+      "name": "invalid-mixed-canonicalization",
+      "path": "transcripts/invalid-mixed-canonicalization/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "mixed_canonicalization",
+        "line": 1
+      },
+      "note": "Line 0 is rfc8785, line 1 on is legacy. The payload of line 0 hashes identically in both modes, so only the mode mix is wrong."
+    },
+    {
+      "name": "invalid-number-overflow",
+      "path": "transcripts/invalid-number-overflow/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "non_finite_number",
+        "line": 16
+      },
+      "note": "A number that is not a finite binary64. kelvin-cli refuses (serde: number out of range); kelvin-node's Foundation writer raises an Objective-C exception on -inf and the process aborts (divergence D8)."
+    },
+    {
+      "name": "invalid-duplicate-key-verdict",
+      "path": "transcripts/invalid-duplicate-key-verdict/transcript.jsonl",
+      "dialect": "serde",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "duplicate_key",
+        "line": 16
+      },
+      "note": "session_finished carries status twice (\"failed\" then \"ok\"), hashed last-wins. kelvin-cli accepts it as ok; Foundation keeps the first value and kelvin-node refuses on the hash. Duplicate keys MUST be refused (divergence D5)."
+    },
+    {
+      "name": "invalid-rfc8785-non-canonical-line",
+      "path": "transcripts/invalid-rfc8785-non-canonical-line/transcript.jsonl",
+      "dialect": "rfc8785",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "non_canonical_line",
+        "line": 2
+      },
+      "note": "Correct payloadHash, but the line is not its own JCS form (member order)."
+    },
+    {
+      "name": "invalid-rfc8785-unsupported-tag",
+      "path": "transcripts/invalid-rfc8785-unsupported-tag/transcript.jsonl",
+      "dialect": "rfc8785",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "unsupported_canonicalization",
+        "line": 0
+      },
+      "note": "Unknown canonicalization tag."
+    },
+    {
+      "name": "invalid-rfc8785-unsafe-integer",
+      "path": "transcripts/invalid-rfc8785-unsafe-integer/transcript.jsonl",
+      "dialect": "rfc8785",
+      "expectedSessionId": "kelvin-android-vector-0001",
+      "expect": {
+        "ok": false,
+        "code": "non_canonical_line",
+        "line": 10
+      },
+      "note": "Integer beyond 2^53: JCS would print 9007199254740992, so the line cannot be canonical."
+    },
+    {
+      "name": "invalid-unchained-v0",
+      "path": "transcripts/invalid-unchained-v0/transcript.jsonl",
+      "dialect": "v0",
+      "expectedSessionId": "s-happy-001",
+      "expect": {
+        "ok": false,
+        "code": "missing_chain_field",
+        "line": 0
+      },
+      "note": "An ESVP v0 transcript has no chain; v1 chain verification refuses it (it is the explicit legacy-unchained state of a capsule, see README section 7.4)."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "POLICY_DENIED",
+    "message": "role set [viewer] cannot create evidence jobs in this project",
+    "retryable": false,
+    "correlationId": "corr_09yz2a4b6c8d0e2f4g6h8j0k2m"
+  }
+}

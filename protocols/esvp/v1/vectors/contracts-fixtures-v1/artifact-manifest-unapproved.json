@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "blobSHA256": "1a2b3c4d1a2b3c4d1a2b3c4d1a2b3c4d1a2b3c4d1a2b3c4d1a2b3c4d1a2b3c4d",
+  "blobSizeBytes": 9223372,
+  "bundleTreeSHA256": "5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b5e6f7a8b",
+  "bundleEntryCount": 118,
+  "bundleId": "com.example.app.dev",
+  "platform": "ios-simulator",
+  "architecture": ["arm64", "x86_64"],
+  "minimumOS": "17.0",
+  "sdkVersion": "18.0",
+  "sdkBuild": "22A3354",
+  "xcodeVersion": "16.0",
+  "xcodeBuild": "16A242d",
+  "supportedRuntimeBuilds": ["22A3354", "21F79"],
+  "archive": {
+    "format": "zip",
+    "entrypoint": "ExampleDev.app",
+    "uncompressedSizeBytes": 20971520,
+    "entryCount": 118
+  },
+  "source": {
+    "repository": "owner/repo",
+    "commit": "7c6d5e4f7c6d5e4f7c6d5e4f7c6d5e4f7c6d5e4f",
+    "dirty": true,
+    "trustLevel": "developer-local"
+  },
+  "createdAt": "2026-07-24T17:41:52Z",
+  "producer": "kelvin-node/0.0.3"
+}

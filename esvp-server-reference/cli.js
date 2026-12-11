@@ -34,6 +34,10 @@ async function main() {
     typeof flags.managedProxyAdvertiseHost === "string"
       ? flags.managedProxyAdvertiseHost
       : process.env.ESVP_MANAGED_PROXY_ADVERTISE_HOST;
+  const transcriptVersion =
+    typeof flags.transcriptVersion === "string" ? flags.transcriptVersion : process.env.ESVP_TRANSCRIPT_VERSION;
+  const trustedKeyFiles =
+    typeof flags.trustedKeys === "string" ? flags.trustedKeys : process.env.ESVP_TRUSTED_KEYS;
   const maxBodyBytes = flags.maxBodyBytes
     ? Number(flags.maxBodyBytes)
     : process.env.ESVP_SERVER_MAX_BODY_BYTES
@@ -49,10 +53,12 @@ async function main() {
     maxBodyBytes,
     managedProxyBindHost,
     managedProxyAdvertiseHost,
+    transcriptVersion,
+    trustedKeyFiles,
   });
 
   console.log(`${SERVER_NAME}@${SERVER_VERSION} listening on ${url}`);
-  console.log(`rootDir=${config.rootDir || "runs"} auth=${config.apiToken ? "enabled" : "disabled"}`);
+  console.log(`rootDir=${config.rootDir || "runs"} auth=${config.apiToken ? "enabled" : "disabled"} transcript=${config.transcriptVersion}`);
   console.log(
     `managedProxy.bind=${config.managedProxyBindHost} advertise=${config.managedProxyAdvertiseHost || "(auto)"}`
   );

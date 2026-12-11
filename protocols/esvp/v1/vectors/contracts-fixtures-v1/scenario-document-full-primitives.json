@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "id": "scn_05pq8r0s2t4v6w8x0y2z4a6b8c",
+  "version": 1,
+  "platform": "ios-simulator",
+  "executionProfile": {
+    "runtimeBuild": "22A3354",
+    "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
+    "locale": "en_US",
+    "timezone": "UTC",
+    "appearance": "dark",
+    "orientation": "portrait"
+  },
+  "environmentId": "env_03kv6w8x0y2z4a6b8c0d2e4f6g",
+  "fixtureSetId": "fix_04mn7p9q1r3s5t7v9w1x3y5z7a",
+  "setup": [
+    {
+      "id": "boot",
+      "action": "launch",
+      "timeoutMs": 20000,
+      "retrySafety": "safe"
+    }
+  ],
+  "steps": [
+    {
+      "id": "tap-login",
+      "action": "tap",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "x": 0.45,
+      "y": 0.73
+    },
+    {
+      "id": "fill-username",
+      "action": "type_text",
+      "timeoutMs": 5000,
+      "retrySafety": "unsafe",
+      "text": "demo@kelvincode.test"
+    },
+    {
+      "id": "fill-password",
+      "action": "type_text",
+      "timeoutMs": 5000,
+      "retrySafety": "unsafe",
+      "secretReference": "DEMO_ACCOUNT_PASSWORD"
+    },
+    {
+      "id": "dismiss-notifications",
+      "action": "dismiss_alert",
+      "timeoutMs": 5000,
+      "retrySafety": "unsafe",
+      "alertKind": "notifications",
+      "alertButtonIndex": 1
+    },
+    {
+      "id": "scroll-feed",
+      "action": "swipe",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "x": 0.5,
+      "y": 0.8,
+      "toX": 0.5,
+      "toY": 0.2,
+      "durationMs": 400
+    },
+    {
+      "id": "scroll-comments",
+      "action": "scroll",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "x": 0.5,
+      "y": 0.7,
+      "toX": 0.5,
+      "toY": 0.3,
+      "durationMs": 250
+    },
+    {
+      "id": "zoom-photo",
+      "action": "double_tap",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "x": 0.2,
+      "y": 0.3
+    },
+    {
+      "id": "context-menu",
+      "action": "long_press",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "x": 0.3,
+      "y": 0.4,
+      "durationMs": 600
+    },
+    {
+      "id": "background-app",
+      "action": "hardware_button",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "hardwareButton": "home"
+    },
+    {
+      "id": "deep-link",
+      "action": "open_url",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "url": "kelvin-fixture://account/42"
+    },
+    {
+      "id": "move-to-sao-paulo",
+      "action": "set_location",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "latitude": -23.55052,
+      "longitude": -46.633308
+    },
+    {
+      "id": "settle",
+      "action": "wait",
+      "timeoutMs": 4000,
+      "retrySafety": "safe",
+      "durationMs": 2000
+    },
+    {
+      "id": "capture-feed",
+      "action": "checkpoint",
+      "timeoutMs": 5000,
+      "retrySafety": "safe",
+      "label": "feed loaded"
+    },
+    {
+      "id": "close-app",
+      "action": "terminate",
+      "timeoutMs": 5000,
+      "retrySafety": "safe"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "feed-visual",
+      "type": "image_similarity",
+      "threshold": 0.95,
+      "deterministic": true
+    }
+  ],
+  "cleanup": [],
+  "evaluatorPolicy": {
+    "deterministicRequired": true,
+    "model": "disabled"
+  }
+}

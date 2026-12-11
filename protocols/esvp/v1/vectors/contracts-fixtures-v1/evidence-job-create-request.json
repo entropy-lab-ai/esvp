@@ -1,0 +1,12 @@
+{
+  "projectId": "prj_03kv6w8x0y2z4a6b8c0d2e4f6g",
+  "artifactId": "art_04mn7p9q1r3s5t7v9w1x3y5z7a",
+  "scenarioVersionId": "scv_05pq8r0s2t4v6w8x0y2z4a6b8c",
+  "scenarioDigest": "sha256:3d7e2b813d7e2b813d7e2b813d7e2b813d7e2b813d7e2b813d7e2b813d7e2b81",
+  "environmentVersionId": "envv_06rs9t1v3w5x7y9z1a3b5c7d9e",
+  "environmentDigest": "sha256:27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba27ce41ba",
+  "fixtureSetVersionId": "fixv_09yz2a4b6c8d0e2f4g6h8j0k2m",
+  "fixtureSetDigest": "sha256:8ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f08ab3d1f0",
+  "evidencePolicy": "failure-and-final",
+  "live": true
+}
