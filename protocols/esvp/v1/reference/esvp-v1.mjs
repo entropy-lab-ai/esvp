@@ -341,6 +341,54 @@ export function completeness(expecting, facts) {
   return { checked: true, complete: gaps.length === 0, gaps };
 }
 
+/**
+ * Section 7.4: when no line carries any chain member, the transcript is legacy-unchained.
+ * Returns its summary (integrity then rests on the manifest's transcriptSHA256 alone), or
+ * null when some line has a chain member (it must then verify as a chain). Every line must
+ * still be a JSON object; a transcript with chain members on some lines only is broken,
+ * never legacy, and is left to verifyTranscript to refuse.
+ */
+export function legacyUnchained(bytes, expecting) {
+  if (bytes.length > MAX_TRANSCRIPT_BYTES) throw new EsvpError("transcript_too_large");
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    throw new EsvpError("not_utf8");
+  }
+  const lines = splitLines(text);
+  if (lines.length === 0) throw new EsvpError("empty_transcript");
+  if (lines.length > MAX_LINES) throw new EsvpError("too_many_lines");
+  const facts = { first: undefined, last: undefined, sessionId: undefined, started: 0, finished: 0, status: undefined };
+  for (const [index, line] of lines.entries()) {
+    if (line.length === 0) throw new EsvpError("empty_line", { line: index });
+    let node;
+    try {
+      node = parseJson(line);
+    } catch (e) {
+      if (e.code === "malformed_json") throw new EsvpError("malformed_line", { line: index, message: e.message });
+      throw Object.assign(e, { line: index });
+    }
+    if (node.kind !== "object") throw new EsvpError("malformed_line", { line: index, message: "not a JSON object" });
+    if ([...CHAIN_FIELDS, CANONICALIZATION_FIELD].some((f) => member(node, f))) return null;
+    const type = member(node, "type")?.value;
+    const typeName = type && type.kind === "string" ? type.value : undefined;
+    if (index === 0) facts.first = typeName;
+    facts.last = typeName;
+    if (typeName === "session_started") {
+      facts.started++;
+      const sid = member(node, "session_id")?.value;
+      if (facts.sessionId === undefined && sid && sid.kind === "string") facts.sessionId = sid.value;
+    }
+    if (typeName === "session_finished") {
+      facts.finished++;
+      const st = member(node, "status")?.value;
+      facts.status = st && st.kind === "string" ? st.value : undefined;
+    }
+  }
+  return { mode: "legacy-unchained", eventCount: lines.length, chainHead: null, completeness: completeness(expecting, facts) };
+}
+
 // ---------------------------------------------------------------------------
 // Capsule (capsule.json + capsule.sig) verification.
 
@@ -447,6 +495,11 @@ export function verifyPackage(dir, trustedKeysBase64) {
   }
   if (!transcript) throw new EsvpError("manifest_contract", { message: "no transcript artifact" });
   const unlisted = packageFiles(dir).map((p) => p.split(sep).join("/")).filter((p) => !listed.has(p)).sort();
+  if (!anchored) {
+    // Section 7.4: no anchors and no chain member on any line is a legacy-unchained package.
+    const legacy = legacyUnchained(transcript, { sessionId: manifest.sessionID, status: manifest.status });
+    if (legacy) return { manifest, chain: legacy, unlisted, anchored };
+  }
   const chain = verifyTranscript(transcript, {
     expectedChainHead: manifest.esvpChainHead,
     expectedEventCount: manifest.esvpEventCount,

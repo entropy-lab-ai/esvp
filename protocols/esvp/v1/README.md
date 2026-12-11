@@ -352,7 +352,7 @@ Observed per vector in `vectors/observed.json` (kelvin-node release build of kel
 | D10 | Canonically equivalent keys merged in Swift dictionaries | kelvin-node | | canonical c074 |
 | D11 | Completeness is an integrity failure in kelvin-cli; truncated or head-cut sessions refused, and `session_started` required at line 0 | kelvin-cli refuses, kelvin-node accepts and reports | policy difference, allowed by 5.2 | `valid-truncated-incomplete`, `valid-head-cut-incomplete`, `sealed-truncated-resealed` |
 | D12 | Cross-writer packages: kelvin-cli refuses every package without `report.json` (sends it to kelvin-node); kelvin-node refuses Rust packages hit by D1 | both | no single verifier accepts all of today's evidence | `sealed-swift-foundation`, `sealed-rust-serde` |
-| D13 | Public v0 validator: `additionalProperties:false`, five types, 17 actions, checkpoint hashes required | esvp `runtime/reference/validator.js`, `v0/schema.json` | refuses every Kelvin transcript | use this schema |
+| D13 | Public v0 validator: `additionalProperties:false`, five types, 17 actions, checkpoint hashes required | esvp `runtime/reference/validator.js`, `v0/schema.json` | refuses every Kelvin transcript | fixed in this repository: `runtime/reference/v1.js` and `validate-cli.js` verify v1 (both modes) and keep the v0 rules for v0 |
 | D14 | Two vocabularies and two id shapes: transcript `id` (UUID) vs cloud `eventId` (`evt_…`); session events vs attempt events | Swift spool, cloud | spool `evt_<seq>_<UUID>` fails the cloud id rule | `vectors/mapping/cases.json` |
 | D15 | Cloud never recomputes payload hashes; ingest writes `previousHash` from its own DB instead of checking the Node's | kelvin-cloud | cloud evidence stays `unverified` | section 8 |
 | D16 | Manifest anchors optional in Swift, required in Rust | | Swift accepts anchorless chained manifests if the chain verifies | |
@@ -360,8 +360,11 @@ Observed per vector in `vectors/observed.json` (kelvin-node release build of kel
 
 Spec docs that disagree with this one: the old landing/spec text saying the protocol has
 no chain, "Session Verification Protocol", and comments that call the Live binary
-transport WebRTC (it is the `KLVF` frame envelope over WebSocket). Fixing them is out of
-the scope of this document.
+transport WebRTC (it is the `KLVF` frame envelope over WebSocket). The documents of this
+repository were corrected; the others live in their own repositories.
+
+Section 7.4 (legacy-unchained capsules) is implemented by the reference verifier
+(`legacyUnchained`, used by `verifyPackage` when the manifest has no anchors).
 
 ## 11. Conformance
 

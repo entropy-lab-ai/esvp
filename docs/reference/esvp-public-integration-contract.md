@@ -1,6 +1,8 @@
-# ESVP Public Integration Contract v0
+# ESVP Public Integration Contract
 
-Data: 14 de março de 2026  
+ESVP = Entropy Session Virtualization Protocol.
+
+Data: 14 de março de 2026, atualizado em 11 de dezembro de 2026 (transcript v1)  
 Status: working contract para clientes open source (`App Lab`, MCPs, plugins, CLIs)
 
 ## Objetivo
@@ -37,11 +39,22 @@ Não pode ir para clientes open source:
 
 ### 1. Transcript ESVP
 
-Arquivo canônico:
+Arquivos canônicos:
 
-- `protocols/esvp/v0/schema.json`
+- `protocols/esvp/v1/README.md` (spec v1), `protocols/esvp/v1/schema.json`,
+  `protocols/esvp/v1/canonical-json.md` e os vetores em `protocols/esvp/v1/vectors/`
+- `protocols/esvp/v0/schema.json` (v0, ainda lido e validado)
 
-Eventos públicos:
+Versões:
+
+- **v1** (padrão do servidor de referência e formato do Kelvin): cada linha carrega a cadeia
+  de hash `schemaVersion`, `id`, `sequence`, `previousHash`, `payloadHash`; linhas novas levam
+  `canonicalization: "rfc8785"`. Linhas sem esse membro são o modo legado, com significado
+  congelado, e continuam verificando. O vocabulário de eventos e de actions é aberto: clientes
+  devem aceitar tipos e campos desconhecidos.
+- **v0**: sem cadeia, cinco eventos, `additionalProperties: false`.
+
+Eventos de sessão (v0 e v1):
 
 - `session_started`
 - `action`
@@ -49,7 +62,10 @@ Eventos públicos:
 - `artifact`
 - `session_finished`
 
-Actions públicas atuais:
+Eventos do Kelvin (v1): `screen`, `action_selected`, `action_observed`, `action_failed`,
+`stale_discard`, `finish_refused`, `answer_proposed`, `decision`, `decision_config`.
+
+Actions públicas atuais (v1 aceita também `long_press`, `drag`, `menu`, `enter` e outras):
 
 - `launch`
 - `terminate`
@@ -78,6 +94,11 @@ Artifact kinds públicos atuais:
 - `debug_asset`
 - `network_profile`
 - `network_trace`
+- `kelvin_capsule`, `kelvin_capsule_signature` (pacote selado do executor `kelvin`; v1)
+
+Verificação: `runtime/reference/v1.js` (`verifyTranscriptBytes`, `verifyCapsuleDir`) e a CLI
+`runtime/reference/validate-cli.js` validam transcripts v0 e v1 e pastas de cápsula Kelvin
+(`capsule.json` + `capsule.sig`).
 
 ### 2. ESVP Server HTTP
 
@@ -92,6 +113,10 @@ Endpoints públicos mínimos para clientes:
 - `POST /sessions/:id/replay-run`
 - `GET /sessions/:id/replay-consistency`
 - `GET /sessions/:id/transcript`
+- `GET /sessions/:id/verification`
+- `POST /transcripts`
+- `POST /verify/transcript`
+- `POST /verify/capsule`
 - `GET /sessions/:id/artifacts`
 - `GET /sessions/:id/artifacts/:path`
 - `GET /sessions/:id/network`
@@ -105,7 +130,7 @@ Esses endpoints agora têm uma implementação pública de referência em `esvp-
 
 Observação importante:
 
-- `control-plane/` pode continuar expondo um superset para o `Entropy Lab`
+- o control-plane do `Entropy Lab` (fora deste repositório) pode continuar expondo um superset
 - clientes open source devem mirar o `esvp-server-reference`
 - o protocolo é o contrato; o `Entropy Lab` é apenas uma implementação possível
 - para modo embutido/local, clientes podem usar o runtime OSS `esvp-local`
@@ -264,8 +289,8 @@ O App Lab deve ser cliente do ESVP, não fork do runtime.
 
 Versão atual do contrato:
 
-- `ESVP v0`
-- `HTTP working contract v0`
+- `ESVP v1` (transcript com cadeia de hash; v0 continua aceito)
+- `HTTP working contract v0` (com as adições compatíveis de verificação e import)
 
 Regras:
 
@@ -287,6 +312,15 @@ Hoje suporta:
 - attach de `network_trace`
 - proxy HTTP gerenciado por sessão via `capture.mode=esvp-managed-proxy`
 - auto-drain de capture para `network_trace` em `network.clear` / `finish`
+
+### `kelvin`
+
+Hoje suporta (Android, pelo Kelvin CLI em `KELVIN_BIN`):
+
+- `tap`/`long_press` por pixel, `type`, `swipe`/`drag`, `back`, `home`, `menu`, `enter`,
+  `keyevent` (back/home/menu/enter), `launch`, `screenshot`, `getUITree`, `wait`, checkpoints
+- cada sessão é um `kelvin run` selado; o pacote volta como artifact `kelvin_capsule`
+- não suporta seletores, `waitFor`, `scrollUntil`, `openUrl`, `screenrecord` nem rede
 
 ### `ios-sim`
 

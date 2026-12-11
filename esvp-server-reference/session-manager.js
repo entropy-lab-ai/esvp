@@ -1,13 +1,26 @@
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
-import { basename, extname, resolve, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, dirname, extname, join, resolve, sep } from "node:path";
 
 import { replayTranscript } from "../runtime/reference/replay.js";
-import { readTranscriptFile, writeTranscriptFile } from "../runtime/reference/transcript.js";
+import { writeTranscriptFile } from "../runtime/reference/transcript.js";
 import { assertValidTranscript } from "../runtime/reference/validator.js";
+import {
+  assertValidPayloadsV1,
+  decodeTranscript,
+  detectTranscriptVersion,
+  newEventId,
+  readTrustedKeyFiles,
+  sha256Hex,
+  verifyCapsuleDir,
+  verifyTranscriptBytes,
+} from "../runtime/reference/v1.js";
 import { writeArtifactContent } from "../workers/common/storage.js";
 import { AdbExecutor } from "../workers/adb/executor.js";
 import { FakeExecutor } from "../workers/fake/executor.js";
 import { IosSimExecutor } from "../workers/ios-sim/executor.js";
+import { KelvinExecutor } from "../workers/kelvin/executor.js";
 import { ESVPManagedProxyManager } from "./network-proxy-manager.js";
 
 function randomId(prefix) {
@@ -17,6 +30,10 @@ function randomId(prefix) {
 function nowIso() {
   return new Date().toISOString();
 }
+
+const SESSION_ID_RE = /^[A-Za-z0-9_-]{1,160}$/;
+/** Artifact kinds that point at a sealed capsule folder (capsule.json inside it). */
+const CAPSULE_ARTIFACT_KINDS = new Set(["kelvin_capsule"]);
 
 export class ESVPReferenceSessionManager {
   constructor(options = {}) {
@@ -32,7 +49,24 @@ export class ESVPReferenceSessionManager {
       fake: options.fakeExecutor || new FakeExecutor(),
       adb: options.adbExecutor || new AdbExecutor(),
       "ios-sim": options.iosSimExecutor || new IosSimExecutor(),
+      kelvin: options.kelvinExecutor || new KelvinExecutor(),
     };
+    // ESVP v1 (hash chain, rfc8785 mode) is the default; "v0" keeps the old unchained lines.
+    this.transcriptVersion = options.transcriptVersion === "v0" ? "v0" : "v1";
+    // Public keys (base64) trusted when verifying capsules attached to sessions.
+    this.trustedKeys = [
+      ...(Array.isArray(options.trustedKeys) ? options.trustedKeys : []),
+      ...readTrustedKeyFiles(Array.isArray(options.trustedKeyFiles) ? options.trustedKeyFiles : []),
+    ];
+  }
+
+  /** Stops every executor process still running (Kelvin runs). */
+  async close() {
+    for (const session of this.sessions.values()) {
+      if (session.status === "running" && typeof session.executor?.abortSession === "function") {
+        await session.executor.abortSession(session.context).catch(() => {});
+      }
+    }
   }
 
   async init() {
@@ -108,6 +142,9 @@ export class ESVPReferenceSessionManager {
       manifestPath: resolve(runDir, "session.json"),
       manifestPathRelative: relativeRunsPath(this.rootDir, runDir, "session.json"),
       transcript,
+      transcriptVersion: this.transcriptVersion,
+      eventIds: new WeakMap(),
+      imported: false,
       actionCount: 0,
       checkpointCount: 0,
       artifactCount: 0,
@@ -135,6 +172,17 @@ export class ESVPReferenceSessionManager {
       if (result.status === "failed") {
         session.status = "failed";
         session.error = result.error || "action failed";
+        if (typeof session.executor.failSession === "function") {
+          // Executors that own a run (kelvin) close and seal it as failed.
+          const failed = await session.executor.failSession(session.context, { error: session.error }).catch((error) => ({
+            events: [],
+            error: error instanceof Error ? error.message : String(error),
+          }));
+          if (Array.isArray(failed?.events) && failed.events.length) {
+            appendSessionEvents(session, failed.events);
+            appended.push(...failed.events);
+          }
+        }
         if (!hasFinished(session.transcript)) {
           const finishEvent = {
             t: lastEventTime(session.transcript),
@@ -199,8 +247,11 @@ export class ESVPReferenceSessionManager {
     return {
       session_id: session.id,
       status: session.status,
+      transcript_version: session.transcriptVersion,
       transcript_path: session.transcriptPathRelative,
+      transcript_file: session.transcriptPath,
       events: session.transcript,
+      ...(session.transcriptVersion === "v1" ? { event_ids: session.transcript.map((event) => session.eventIds.get(event) ?? null) } : {}),
     };
   }
 
@@ -577,6 +628,134 @@ export class ESVPReferenceSessionManager {
     };
   }
 
+  /**
+   * Verifies a session from disk: the transcript bytes (ESVP v1 chain, or the v0 validator
+   * for v0 transcripts), the digest of every artifact the transcript binds, and every sealed
+   * capsule attached to it (kind kelvin_capsule).
+   */
+  async verifySession(sessionId) {
+    const session = this.requireSession(sessionId);
+    const bytes = await readFile(session.transcriptPath);
+    const finish = [...session.transcript].reverse().find((event) => event?.type === "session_finished");
+    const transcript = verifyTranscriptBytes(bytes, {
+      expecting: finish ? { sessionId: session.id, status: finish.status } : { sessionId: session.id },
+    });
+    const root = session.runDir.endsWith(sep) ? session.runDir : `${session.runDir}${sep}`;
+    const artifacts = { checked: 0, missing: [], mismatched: [] };
+    const capsules = [];
+    for (const event of session.transcript) {
+      if (event?.type !== "artifact" || typeof event.path !== "string") continue;
+      const absPath = resolve(session.runDir, event.path);
+      if (!absPath.startsWith(root)) {
+        artifacts.mismatched.push({ path: event.path, reason: "outside the run directory" });
+        continue;
+      }
+      artifacts.checked += 1;
+      const data = await readFile(absPath).catch(() => null);
+      if (!data) artifacts.missing.push(event.path);
+      else if (sha256Hex(data) !== event.sha256 || data.length !== event.bytes) artifacts.mismatched.push({ path: event.path, reason: "digest or size differs" });
+      if (CAPSULE_ARTIFACT_KINDS.has(event.kind)) {
+        capsules.push({
+          artifact_path: event.path,
+          ...verifyCapsuleDir(dirname(absPath), { trustedKeys: this.trustedKeys, allowUntrusted: true }),
+        });
+      }
+    }
+    const artifactsOk = artifacts.missing.length === 0 && artifacts.mismatched.length === 0;
+    return {
+      session_id: session.id,
+      status: session.status,
+      ok: transcript.ok && artifactsOk && capsules.every((c) => c.integrity === true),
+      transcript,
+      artifacts: { ...artifacts, ok: artifactsOk },
+      capsules,
+      trusted_keys: this.trustedKeys.length,
+    };
+  }
+
+  /**
+   * Verifies a capsule sent by a client as {files: {"<relative path>": "<base64>"}} without
+   * storing it: the files are written to a private temporary folder, verified with the
+   * server's trusted keys plus `trustedKeys` (base64 public keys the caller accepts), and
+   * removed.
+   */
+  async verifyCapsuleUpload(input = {}) {
+    const files = input.files;
+    if (!files || typeof files !== "object" || Array.isArray(files) || Object.keys(files).length === 0) {
+      throw new Error("files é obrigatório: {\"capsule.json\": \"<base64>\", ...}");
+    }
+    if (Object.keys(files).length > 512) throw new Error("files: no máximo 512 arquivos");
+    const dir = await mkdtemp(join(tmpdir(), "esvp-capsule-"));
+    try {
+      for (const [path, content] of Object.entries(files)) {
+        const parts = path.split("/");
+        if (!path || path.includes("\\") || path.includes("\0") || path.startsWith("/") || parts.some((p) => p === "" || p === "." || p === "..")) {
+          throw new Error(`files: caminho inválido: ${path}`);
+        }
+        if (typeof content !== "string") throw new Error(`files: ${path} precisa ser base64`);
+        const target = resolve(dir, path);
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, Buffer.from(content, "base64"));
+      }
+      const keys = [...this.trustedKeys, ...(Array.isArray(input.trustedKeys) ? input.trustedKeys.filter((k) => typeof k === "string") : [])];
+      const result = verifyCapsuleDir(dir, { trustedKeys: keys, allowUntrusted: input.allowUntrusted === true });
+      return { ...result, path: null };
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  /** Verifies transcript bytes sent by a client without storing them. */
+  verifyTranscriptUpload(bytes, options = {}) {
+    return verifyTranscriptBytes(bytes, options);
+  }
+
+  /**
+   * Stores a transcript sent by a client (an ESVP v1 transcript from Kelvin or another
+   * writer, or a v0 one) byte for byte as a read-only session, after verifying it. Rejects
+   * transcripts that do not verify.
+   */
+  async importTranscript(bytes, input = {}) {
+    const buffer = Buffer.from(bytes);
+    const verification = verifyTranscriptBytes(buffer);
+    if (!verification.ok) {
+      const error = new Error(`transcript recusado: ${verification.error?.code || "schema"}${verification.error?.message ? ` (${verification.error.message})` : ""}`);
+      error.verification = verification;
+      throw error;
+    }
+    const { events, ids } = decodeTranscript(buffer.toString("utf8"));
+    const started = events.find((event) => event?.type === "session_started");
+    const candidates = [input.sessionId, started?.session_id].filter((v) => typeof v === "string" && SESSION_ID_RE.test(v));
+    let sessionId = candidates.find((v) => !this.sessions.has(v) && !existsSync(resolve(this.rootDir, v)));
+    if (input.sessionId && sessionId !== input.sessionId) {
+      throw new Error(`session_id inválido ou já existente: ${input.sessionId}`);
+    }
+    if (!sessionId) sessionId = randomId("import");
+    const runDir = resolve(this.rootDir, sessionId);
+    await mkdir(runDir, { recursive: true });
+    const transcriptPath = resolve(runDir, "transcript.jsonl");
+    await writeFile(transcriptPath, buffer);
+    const transcriptInfo = await stat(transcriptPath);
+    const session = this.recoverSessionFromDisk({
+      runDir,
+      transcriptPath,
+      transcript: events,
+      manifest: { session: { id: sessionId, executor: "import", meta: { source: "import", ...(input.meta && typeof input.meta === "object" ? sanitizeMeta(input.meta) : {}) } } },
+      transcriptInfo,
+    });
+    session.transcriptVersion = verification.version;
+    session.imported = true;
+    session.createdAt = nowIso();
+    session.updatedAt = session.createdAt;
+    events.forEach((event, index) => {
+      if (ids[index] && event && typeof event === "object") session.eventIds.set(event, ids[index]);
+    });
+    this.sessions.set(sessionId, session);
+    const manifest = { session: this.publicSession(session), meta: session.meta, imported_at: nowIso(), verification };
+    await writeFile(session.manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+    return { session: this.publicSession(session), verification };
+  }
+
   publicSession(session) {
     const lastEvent = session.transcript[session.transcript.length - 1];
     return {
@@ -596,6 +775,8 @@ export class ESVPReferenceSessionManager {
       transcript_path_relative: session.transcriptPathRelative,
       manifest_path: session.manifestPath,
       manifest_path_relative: session.manifestPathRelative,
+      transcript_version: session.transcriptVersion,
+      imported: session.imported === true,
       action_count: session.actionCount,
       checkpoint_count: session.checkpointCount,
       artifact_count: session.artifactCount,
@@ -655,8 +836,10 @@ export class ESVPReferenceSessionManager {
       finishEvents.push(...proxyArtifacts);
     }
 
-    session.status = "finished";
-    session.error = null;
+    // An executor may report that its run did not succeed (kelvin: refused finish, unsealed).
+    const failed = finishResult?.status === "failed";
+    session.status = failed ? "failed" : "finished";
+    session.error = failed ? finishResult.error || "executor reported failure" : null;
     session.network = {
       ...session.network,
       managed_proxy: null,
@@ -664,7 +847,8 @@ export class ESVPReferenceSessionManager {
     const sessionFinishedEvent = {
       t: lastEventTime(session.transcript),
       type: "session_finished",
-      status: "ok",
+      status: failed ? "failed" : "ok",
+      ...(failed ? { error: session.error } : {}),
     };
     appendSessionEvents(session, [sessionFinishedEvent]);
     finishEvents.push(sessionFinishedEvent);
@@ -677,10 +861,18 @@ export class ESVPReferenceSessionManager {
   }
 
   async persistSessionState(session) {
-    if (hasFinished(session.transcript)) {
+    if (session.imported) {
+      throw new Error(`sessão ${session.id} foi importada; o transcript é imutável`);
+    }
+    if (session.transcriptVersion === "v1") {
+      assertValidPayloadsV1(session.transcript);
+    } else if (hasFinished(session.transcript)) {
       assertValidTranscript(session.transcript);
     }
-    await writeTranscriptFile(session.transcriptPath, session.transcript);
+    await writeTranscriptFile(session.transcriptPath, session.transcript, {
+      version: session.transcriptVersion,
+      idFor: (event) => eventIdFor(session, event),
+    });
     const manifest = {
       session: this.publicSession(session),
       meta: session.meta || {},
@@ -747,7 +939,8 @@ export class ESVPReferenceSessionManager {
       if (!transcriptInfo?.isFile()) continue;
 
       try {
-        const transcript = await readTranscriptFile(transcriptPath);
+        const text = await readFile(transcriptPath, "utf8");
+        const { events: transcript, ids } = decodeTranscript(text);
         const manifest = await readJsonFile(resolve(runDir, "session.json"));
         const session = this.recoverSessionFromDisk({
           runDir,
@@ -755,6 +948,11 @@ export class ESVPReferenceSessionManager {
           transcript,
           manifest,
           transcriptInfo,
+        });
+        session.transcriptVersion = detectTranscriptVersion(text);
+        session.imported = manifest?.session?.imported === true;
+        transcript.forEach((event, index) => {
+          if (ids[index] && event && typeof event === "object") session.eventIds.set(event, ids[index]);
         });
         this.sessions.set(session.id, session);
       } catch {
@@ -815,6 +1013,9 @@ export class ESVPReferenceSessionManager {
       manifestPath: resolve(runDir, "session.json"),
       manifestPathRelative: relativeRunsPath(this.rootDir, runDir, "session.json"),
       transcript,
+      transcriptVersion: "v0",
+      eventIds: new WeakMap(),
+      imported: false,
       actionCount: transcript.filter((event) => event.type === "action").length,
       checkpointCount: transcript.filter((event) => event.type === "checkpoint").length,
       artifactCount: transcript.filter((event) => event.type === "artifact").length,
@@ -992,6 +1193,15 @@ function isReplayableTranscriptAction(name) {
 
 function executorRequiresDeviceId(executorName) {
   return executorName === "adb" || executorName === "ios-sim";
+}
+
+function eventIdFor(session, event) {
+  let id = session.eventIds.get(event);
+  if (!id) {
+    id = newEventId();
+    session.eventIds.set(event, id);
+  }
+  return id;
 }
 
 function comparisonStrategyForExecutors(originalExecutor, replayExecutor) {

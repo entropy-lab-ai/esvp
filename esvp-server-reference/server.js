@@ -12,6 +12,8 @@ export async function createServer(options = {}) {
   const config = buildServerConfig(options);
   const manager = new ESVPReferenceSessionManager({
     rootDir: config.rootDir,
+    transcriptVersion: config.transcriptVersion,
+    trustedKeyFiles: config.trustedKeyFiles,
     managedProxyBindHost: config.managedProxyBindHost,
     managedProxyAdvertiseHost: config.managedProxyAdvertiseHost,
   });
@@ -65,7 +67,8 @@ export async function startServer(options = {}) {
   };
 }
 
-export async function stopServer(server) {
+export async function stopServer(server, manager = null) {
+  if (manager) await manager.close();
   if (!server) return;
   await new Promise((resolveClose, rejectClose) => {
     server.close((error) => {
@@ -86,6 +89,8 @@ function buildServerConfig(options = {}) {
     apiToken: typeof options.apiToken === "string" && options.apiToken.trim() ? options.apiToken.trim() : null,
     maxBodyBytes: Number.isFinite(options.maxBodyBytes) ? Number(options.maxBodyBytes) : 10 * 1024 * 1024,
     corsOrigins: normalizeCorsOrigins(options.corsOrigins),
+    transcriptVersion: options.transcriptVersion === "v0" ? "v0" : "v1",
+    trustedKeyFiles: normalizeList(options.trustedKeyFiles),
     managedProxyBindHost:
       typeof options.managedProxyBindHost === "string" && options.managedProxyBindHost.trim()
         ? options.managedProxyBindHost.trim()
@@ -118,9 +123,16 @@ async function routeRequest(req, res, manager, config) {
         ok: true,
         service: SERVER_NAME,
         version: SERVER_VERSION,
+        protocol: {
+          name: "Entropy Session Virtualization Protocol",
+          transcript_versions: ["v0", "v1"],
+          writes: config.transcriptVersion,
+          v1_canonicalization: "rfc8785",
+          spec: "protocols/esvp/v1/README.md",
+        },
         docs: {
           readme: "esvp-server-reference/README.md",
-          contract: "docs/esvp-public-integration-contract.md",
+          contract: "docs/reference/esvp-public-integration-contract.md",
         },
         endpoints: [
           "GET /health",
@@ -131,6 +143,10 @@ async function routeRequest(req, res, manager, config) {
           "POST /sessions/:id/checkpoint",
           "POST /sessions/:id/finish",
           "GET /sessions/:id/transcript",
+          "GET /sessions/:id/verification",
+          "POST /transcripts",
+          "POST /verify/transcript",
+          "POST /verify/capsule",
           "GET /sessions/:id/artifacts",
           "GET /sessions/:id/network",
           "POST /sessions/:id/network/profile",
@@ -182,6 +198,46 @@ async function routeRequest(req, res, manager, config) {
     return sendJson(res, 201, { session }, config, req);
   }
 
+  if (method === "POST" && (path === "/transcripts" || path === "/verify/transcript")) {
+    const upload = await readTranscriptUpload(req, config.maxBodyBytes);
+    if (!upload.bytes.length) {
+      return sendJson(res, 400, { error: "transcript vazio" }, config, req);
+    }
+    if (path === "/verify/transcript") {
+      const verification = manager.verifyTranscriptUpload(upload.bytes, {
+        expecting: upload.sessionId || upload.status ? { sessionId: upload.sessionId, status: upload.status } : undefined,
+      });
+      return sendJson(res, verification.ok ? 200 : 422, verification, config, req);
+    }
+    try {
+      const result = await manager.importTranscript(upload.bytes, { sessionId: upload.sessionId, meta: upload.meta });
+      return sendJson(res, 201, result, config, req);
+    } catch (error) {
+      return sendJson(
+        res,
+        error?.verification ? 422 : 400,
+        { error: error instanceof Error ? error.message : String(error), ...(error?.verification ? { verification: error.verification } : {}) },
+        config,
+        req
+      );
+    }
+  }
+
+  if (method === "POST" && path === "/verify/capsule") {
+    const body = (await readJson(req, config.maxBodyBytes)) || {};
+    try {
+      const result = await manager.verifyCapsuleUpload({
+        files: body.files,
+        trustedKeys: body.trusted_keys,
+        allowUntrusted: body.allow_untrusted === true,
+      });
+      const accepted = result.ok || (body.allow_untrusted === true && result.integrity === true && (result.profile ? result.profile.ok : true));
+      return sendJson(res, accepted ? 200 : 422, result, config, req);
+    } catch (error) {
+      return sendJson(res, 400, { error: error instanceof Error ? error.message : String(error) }, config, req);
+    }
+  }
+
   if (method === "GET" && path === "/devices/adb") {
     try {
       const devices = await manager.listAdbDevices();
@@ -217,10 +273,22 @@ async function routeRequest(req, res, manager, config) {
     try {
       const data = manager.getSessionTranscript(sessionId);
       if (format === "jsonl") {
-        const text = await readFile(data.transcript_path, "utf8");
+        // The exact bytes on disk: the v1 chain is only verifiable on them.
+        const text = await readFile(data.transcript_file);
         return sendText(res, 200, text, "application/x-ndjson; charset=utf-8", config, req);
       }
       return sendJson(res, 200, data, config, req);
+    } catch (error) {
+      return sendJson(res, 404, { error: error instanceof Error ? error.message : String(error) }, config, req);
+    }
+  }
+
+  const verificationMatch = path.match(/^\/sessions\/([^/]+)\/verification$/);
+  if (verificationMatch && method === "GET") {
+    const sessionId = decodeURIComponent(verificationMatch[1]);
+    try {
+      const result = await manager.verifySession(sessionId);
+      return sendJson(res, 200, result, config, req);
     } catch (error) {
       return sendJson(res, 404, { error: error instanceof Error ? error.message : String(error) }, config, req);
     }
@@ -388,6 +456,53 @@ async function routeRequest(req, res, manager, config) {
   return sendJson(res, 404, { error: "not found" }, config, req);
 }
 
+async function readBody(req, maxBodyBytes) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > maxBodyBytes) {
+      throw new Error(`request body excede o limite de ${maxBodyBytes} bytes`);
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+/**
+ * A transcript upload: the raw JSONL bytes (content-type application/x-ndjson,
+ * application/jsonl or text/plain; session id in ?session_id=), or a JSON object
+ * {transcript: "<jsonl text>", session_id?, status?, meta?}.
+ */
+async function readTranscriptUpload(req, maxBodyBytes) {
+  const url = new URL(req.url || "/", "http://localhost");
+  const contentType = String(req.headers["content-type"] || "").toLowerCase();
+  const body = await readBody(req, maxBodyBytes);
+  if (contentType.startsWith("application/json")) {
+    let parsed;
+    try {
+      parsed = JSON.parse(body.toString("utf8"));
+    } catch (error) {
+      throw new Error(`invalid json body: ${error.message}`);
+    }
+    if (!parsed || typeof parsed.transcript !== "string") {
+      throw new Error("body JSON precisa de transcript (texto JSONL)");
+    }
+    return {
+      bytes: Buffer.from(parsed.transcript, "utf8"),
+      sessionId: typeof parsed.session_id === "string" ? parsed.session_id : undefined,
+      status: typeof parsed.status === "string" ? parsed.status : undefined,
+      meta: parsed.meta,
+    };
+  }
+  return {
+    bytes: body,
+    sessionId: url.searchParams.get("session_id") || undefined,
+    status: url.searchParams.get("status") || undefined,
+    meta: undefined,
+  };
+}
+
 async function readJson(req, maxBodyBytes) {
   const chunks = [];
   let size = 0;
@@ -421,6 +536,15 @@ function isAuthorized(req, apiToken) {
   }
   const rawToken = String(req.headers["x-esvp-token"] || "").trim();
   return rawToken === apiToken;
+}
+
+function normalizeList(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
+  return String(value)
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function normalizeCorsOrigins(value) {

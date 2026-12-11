@@ -18,7 +18,7 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "ESVP",
-  description: "Open protocol and reference server from Entropy Lab.",
+  description: "ESVP, the Entropy Session Virtualization Protocol: open protocol and reference server from Entropy Lab.",
 };
 
 export default function RootLayout({

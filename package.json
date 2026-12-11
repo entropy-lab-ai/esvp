@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ESVP protocol, reference server, and documentation",
+  "description": "ESVP (Entropy Session Virtualization Protocol): protocol, reference runtime, reference server and documentation",
   "workspaces": [
     "apps/docs"
   ],
@@ -13,7 +13,9 @@
     "docs:start": "npm run start --workspace @entropy-lab-ai/esvp-docs",
     "docs:lint": "npm run lint --workspace @entropy-lab-ai/esvp-docs",
     "server:reference": "node esvp-server-reference/cli.js",
-    "protocol:check": "node protocols/esvp/v1/vectors/check.mjs"
+    "protocol:check": "node protocols/esvp/v1/vectors/check.mjs",
+    "test": "node --test test/",
+    "validate": "node runtime/reference/validate-cli.js"
   },
   "engines": {
     "node": ">=20"
